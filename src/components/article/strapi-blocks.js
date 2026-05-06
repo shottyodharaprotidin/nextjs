@@ -3,6 +3,7 @@ import { BlocksRenderer } from '@strapi/blocks-react-renderer';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import ImageWithFallback from '@/components/ui/ImageWithFallback';
 
 export default function StrapiBlocks({ content }) {
   if (!content) return null;
@@ -123,9 +124,9 @@ export default function StrapiBlocks({ content }) {
 
                     return (
                         <figure className={alignClass}>
-                            <img 
-                                src={src} 
-                                alt={cleanAlt} 
+                            <ImageWithFallback
+                                src={src}
+                                alt={cleanAlt}
                                 className="img-fluid"
                             />
                             {props.title && <figcaption>{props.title}</figcaption>}

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Subscribe an email to the newsletter.
  * POST /api/newsletters
  */
@@ -49,7 +49,7 @@ export async function subscribeNewsletter(email, source = 'footer', turnstileTok
 
     return { success: true, data: body };
   } catch (error) {
-    console.error('Newsletter subscription error:', error);
+    console.warn('Newsletter subscription error:', error);
     return { success: false, error: 'unknown' };
   }
 }

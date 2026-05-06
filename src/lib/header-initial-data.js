@@ -69,7 +69,7 @@ const getCachedHeaderInitialData = unstable_cache(async (locale = 'bn') => {
       headerCurrentDate: '',
     };
   }
-}, ['header-initial-data'], { revalidate: 60 });
+}, ['header-initial-data'], { revalidate: 300, tags: ['strapi:global', 'strapi:categories'] });
 
 export async function getHeaderInitialData(locale = 'bn') {
   return getCachedHeaderInitialData(locale);

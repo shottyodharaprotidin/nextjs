@@ -1,4 +1,4 @@
-import { fetchAPI } from '@/lib/strapi';
+﻿import { fetchAPI } from '@/lib/strapi';
 
 /**
  * Get share counts for an article.
@@ -9,7 +9,7 @@ export async function getShareCounts(articleId) {
     const response = await fetchAPI(`/share-counts/by-article/${articleId}`);
     return response?.data || { facebook: 0, twitter: 0, linkedin: 0, pinterest: 0, whatsapp: 0, likes: 0 };
   } catch (error) {
-    console.error('Failed to fetch share counts:', error);
+    console.warn('Failed to fetch share counts:', error);
     return { facebook: 0, twitter: 0, linkedin: 0, pinterest: 0, whatsapp: 0, likes: 0 };
   }
 }
@@ -26,7 +26,7 @@ export async function incrementShareCount(articleId, platform) {
     });
     return response?.data || null;
   } catch (error) {
-    console.error('Failed to increment share count:', error);
+    console.warn('Failed to increment share count:', error);
     return null;
   }
 }
@@ -39,7 +39,7 @@ export async function decrementShareCount(articleId, platform) {
     });
     return response?.data || null;
   } catch (error) {
-    console.error('Failed to decrement share count:', error);
+    console.warn('Failed to decrement share count:', error);
     return null;
   }
 }

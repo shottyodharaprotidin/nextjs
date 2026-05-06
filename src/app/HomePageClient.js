@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 import dynamic from "next/dynamic";
 import SunnyWeather from "@/components/ltr/sunny-wether/sunny-weather";
 import { useBackgroundImageLoader } from "@/components/ltr/use-background-image/use-background-image";
@@ -16,6 +16,7 @@ import { getWeatherForecast } from "@/services/weatherService";
 import { resolveClientLocation } from "@/services/locationService";
 import { getStrapiMedia, formatDate, toBengaliNumber } from "@/lib/strapi";
 import { localizeLocationLabel } from "@/lib/locationLocalization";
+import ImageWithFallback from "@/components/ui/ImageWithFallback";
 
 import StickyBox from "react-sticky-box";
 
@@ -31,7 +32,9 @@ const getArt = (article, locale = 'bn') => {
   return {
     title: d.title || '',
     slug: d.slug || '#',
-    image: getStrapiMedia(d.cover),
+    image: getStrapiMedia(d.cover, null, ['medium', 'small']),
+    imageLarge: getStrapiMedia(d.cover, null, ['large', 'medium']),
+    imageThumb: getStrapiMedia(d.cover, null, ['small', 'thumbnail', 'medium']),
     category: d.category?.data?.attributes?.name || d.category?.name || t.news,
     author: d.author?.data?.attributes?.name || d.author?.name || t.editor,
     date: d.createdAt || d.publishedAt || new Date().toISOString(),
@@ -511,9 +514,7 @@ export default function Home({ initialData = null }) {
                     return (
                       <div key={a.id || `left-${i}`} className={`${i < 2 ? 'col-6 col-sm-6' : 'col-md-12 col-sm-12 d-md-block d-none'} thm-padding`}>
                         <div className={`slider-post ${heights[i] || 'post-height-4'}`}>
-                          <Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'} className="news-image">
-                            <img src={a.image} alt={a.title} className="img-fluid" onError={(e) => e.target.src = '/default.jpg'} />
-                          </Link>
+                          <Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'} className="news-image"><ImageWithFallback src={a.imageLarge} alt={a.title} className="img-fluid" sizes="(max-width: 767px) 50vw, (max-width: 1399px) 33vw, 25vw" priority={i === 0} /></Link>
                           <div className="post-text">
                             <span className="post-category">{a.category}</span>
                             <h4>
@@ -533,9 +534,7 @@ export default function Home({ initialData = null }) {
                     return (
                       <div className="col-md-12 col-sm-12 d-md-block d-none thm-padding">
                         <div className="slider-post post-height-4">
-                          <Link href={`/article/${a.slug}`} className="news-image">
-                            <img src={a.image} alt={a.title} className="img-fluid" onError={(e) => e.target.src = '/default.jpg'} />
-                          </Link>
+                          <Link href={`/article/${a.slug}`} className="news-image"><ImageWithFallback src={a.imageLarge} alt={a.title} className="img-fluid" sizes="(max-width: 767px) 50vw, (max-width: 1399px) 33vw, 25vw" /></Link>
                           <div className="post-text">
                             <span className="post-category">{a.category}</span>
                             <h4><Link href={`/article/${a.slug}`}>{a.title}</Link></h4>
@@ -562,9 +561,7 @@ export default function Home({ initialData = null }) {
                     return (
                       <div key={a.id || `right-${i}`} className={`${i === 0 ? 'col-md-12 col-sm-12 d-md-block d-none' : 'col-6 col-sm-6 d-none d-md-block'} thm-padding`}>
                         <div className={`slider-post ${i === 0 ? 'post-height-2' : 'post-height-2'}`}>
-                          <Link href={`/article/${a.slug}`} className="news-image">
-                            <img src={a.image} alt={a.title} className="img-fluid" onError={(e) => e.target.src = '/default.jpg'} />
-                          </Link>
+                          <Link href={`/article/${a.slug}`} className="news-image"><ImageWithFallback src={a.imageLarge} alt={a.title} className="img-fluid" sizes="(max-width: 767px) 50vw, (max-width: 1399px) 33vw, 25vw" /></Link>
                           <div className="post-text">
                             <span className="post-category">{a.category}</span>
                             <h4><Link href={`/article/${a.slug}`}>{a.title}</Link></h4>
@@ -699,7 +696,7 @@ export default function Home({ initialData = null }) {
                         <article>
                           <figure>
                             <Link href={`/article/${a.slug}`}>
-                              <img src={a.image} width={345} alt={a.title} className="img-fluid" onError={(e) => e.target.src = '/default.jpg'} />
+                              <ImageWithFallback src={a.imageLarge} width={345} alt={a.title} className="img-fluid" sizes="(max-width: 1199px) 100vw, 50vw" />
                             </Link>
                           </figure>
                           <div className="post-info">
@@ -727,7 +724,7 @@ export default function Home({ initialData = null }) {
                           <div className="grid-item mb-0">
                             <div className="grid-item-img">
                               <Link href={`/article/${a.slug}`}>
-                                <img src={a.image} className="img-fluid" alt={a.title} onError={(e) => e.target.src = '/default.jpg'} />
+                                <ImageWithFallback src={a.imageThumb} className="img-fluid" alt={a.title} sizes="(max-width: 767px) 50vw, (max-width: 1199px) 33vw, 20vw" />
                                 <div className="link-icon"><i className={`fa ${iconClass}`} /></div>
                               </Link>
                             </div>
@@ -742,15 +739,13 @@ export default function Home({ initialData = null }) {
                   </div>
                 </div>
                 {/* START ADVERTISEMENT */}
-                <div className="add-inner">
-                  <Link href={adsData?.homeTopBannerLink || '#'}>
-                    <img
-                      src={getStrapiMedia(adsData?.homeTopBanner) || "/assets/images/add728x90-1.jpg"}
-                      className="img-fluid"
-                      alt="Banner Ad"
-                    />
-                  </Link>
-                </div>
+                {getStrapiMedia(adsData?.homeTopBanner, null) && (
+                  <div className="add-inner">
+                    <Link href={adsData?.homeTopBannerLink || '#'}>
+                      <ImageWithFallback src={getStrapiMedia(adsData?.homeTopBanner, null, ['large', 'medium'])} className="img-fluid" alt="Banner Ad" sizes="100vw" />
+                    </Link>
+                  </div>
+                )}
                 {/* END OF /. ADVERTISEMENT */}
               </StickyBox>
             </div>
@@ -833,7 +828,7 @@ export default function Home({ initialData = null }) {
                             const catData = cat?.attributes || cat;
                             const slug = catData?.slug || '#';
                             const name = catData?.name || '...';
-                            const rawImage = getStrapiMedia(catData?.featuredImage, null);
+                            const rawImage = getStrapiMedia(catData?.featuredImage, null, ['small', 'medium']);
                             const hasImage = !!rawImage;
                             return (
                               <div
@@ -876,9 +871,7 @@ export default function Home({ initialData = null }) {
                       const a = getArt(displayReviews[0]);
                       return (
                         <div className="more-post">
-                          <Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'} className="news-image">
-                            <img src={a.image} alt={a.title} className="img-fluid w-100" onError={(e) => e.target.src = '/default.jpg'} />
-                          </Link>
+                          <Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'} className="news-image"><ImageWithFallback src={a.imageLarge} alt={a.title} className="img-fluid w-100" sizes="(max-width: 1199px) 100vw, 25vw" /></Link>
                           {a.rating > 0 && (
                           <div className="reatting">
                             {[1,2,3,4,5].map(star => (
@@ -903,7 +896,7 @@ export default function Home({ initialData = null }) {
                           <div key={a.id || `rv-${i}`} className={`news-list-item p-0 ${i < 2 ? 'mb-4' : ''}`}>
                             <div className="img-wrapper">
                               <Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'} className="thumb">
-                                <img src={a.image} alt={a.title} className="img-fluid" onError={(e) => e.target.src = '/default.jpg'} />
+                                <ImageWithFallback src={a.imageThumb} alt={a.title} className="img-fluid" sizes="(max-width: 767px) 40vw, 120px" />
                                 {a.videoUrl && <div className="link-icon"><i className="fa fa-play" /></div>}
                               </Link>
                             </div>
@@ -962,7 +955,7 @@ export default function Home({ initialData = null }) {
                         return (
                           <div className="border-bottom">
                             <Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'} className="d-block mb-3">
-                              <img src={a.image} alt={a.title} className="img-fluid w-100" onError={(e) => e.target.src = '/default.jpg'} />
+                              <ImageWithFallback src={a.imageLarge} alt={a.title} className="img-fluid w-100" sizes="(max-width: 1199px) 100vw, 25vw" />
                             </Link>
                             <h5><Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'}>{a.title}</Link></h5>
                             <ul className="align-items-center authar-info d-flex flex-wrap gap-1">
@@ -998,7 +991,7 @@ export default function Home({ initialData = null }) {
                         return (
                           <div className="border-bottom">
                             <Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'} className="d-block mb-3">
-                              <img src={a.image} alt={a.title} className="img-fluid" onError={(e) => e.target.src = '/default.jpg'} />
+                              <ImageWithFallback src={a.imageLarge} alt={a.title} className="img-fluid" sizes="(max-width: 1199px) 100vw, 25vw" />
                             </Link>
                             <h5><Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'}>{a.title}</Link></h5>
                             <ul className="align-items-center authar-info d-flex flex-wrap gap-1">
@@ -1044,7 +1037,7 @@ export default function Home({ initialData = null }) {
                                 <i className="fa-solid fa-bolt-lightning" />
                               </div>
                               <Link href={`/article/${a.slug}`} className="thumb">
-                                <img src={a.image} alt={a.title} className="img-fluid w-100" onError={(e) => e.target.src = '/default.jpg'} />
+                                <ImageWithFallback src={a.imageThumb} alt={a.title} className="img-fluid w-100" sizes="(max-width: 767px) 40vw, 180px" />
                               </Link>
                             </div>
                             <div className="post-info-2">
@@ -1213,15 +1206,13 @@ export default function Home({ initialData = null }) {
                   </div>
                   {/* END OF /. POST CATEGORY STYLE FOUR (Latest articles ) */}
                   {/* START ADVERTISEMENT */}
-                  <div className="add-inner mb-0">
-                    <Link href={adsData?.homeSecondBannerLink || '#'}>
-                      <img
-                        src={getStrapiMedia(adsData?.homeSecondBanner) || "/assets/images/add/sidebar.jpg"}
-                        className="img-fluid"
-                        alt="Banner Ad"
-                      />
-                    </Link>
-                  </div>
+                  {getStrapiMedia(adsData?.homeSecondBanner, null) && (
+                    <div className="add-inner mb-0">
+                      <Link href={adsData?.homeSecondBannerLink || '#'}>
+                        <ImageWithFallback src={getStrapiMedia(adsData?.homeSecondBanner, null, ['large', 'medium'])} className="img-fluid" alt="Banner Ad" sizes="100vw" />
+                      </Link>
+                    </div>
+                  )}
                   {/* END OF /. ADVERTISEMENT */}
                 </StickyBox>
               </div>
@@ -1276,15 +1267,13 @@ export default function Home({ initialData = null }) {
                   </div>
                   {/* END OF /. WEATHER */}
                   {/* START ADVERTISEMENT */}
-                  <div className="add-inner">
-                    <Link href={adsData?.homeSidebarBannerLink || '#'} target="_blank">
-                      <img
-                        src={getStrapiMedia(adsData?.homeSidebarBanner) || "/assets/images/add/sidebar.jpg"}
-                        className="img-fluid"
-                        alt="Sidebar Banner"
-                      />
-                    </Link>
-                  </div>
+                  {getStrapiMedia(adsData?.homeSidebarBanner, null) && (
+                    <div className="add-inner">
+                      <Link href={adsData?.homeSidebarBannerLink || '#'} target="_blank">
+                        <ImageWithFallback src={getStrapiMedia(adsData?.homeSidebarBanner, null, ['medium', 'small'])} className="img-fluid" alt="Sidebar Banner" sizes="(max-width: 1199px) 100vw, 25vw" />
+                      </Link>
+                    </div>
+                  )}
                   {/* END OF /. ADVERTISEMENT */}
                   {/* START ARCHIVE */}
                   <div className="archive-wrapper">

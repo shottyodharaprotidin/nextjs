@@ -1,4 +1,4 @@
-import { fetchAPI, getStrapiLocale } from '@/lib/strapi';
+﻿import { fetchAPI, getStrapiLocale } from '@/lib/strapi';
 
 /**
  * Get active polls
@@ -10,7 +10,7 @@ export async function getActivePolls(locale = 'bn') {
       cache: 'no-store',
     });
   } catch (error) {
-    console.error('Error fetching active polls:', error);
+    console.warn('Error fetching active polls:', error);
     return { data: [] };
   }
 }
@@ -28,7 +28,7 @@ export async function votePoll(pollId, optionIndex) {
     });
     return response;
   } catch (error) {
-    console.error('Error voting:', error);
+    console.warn('Error voting:', error);
     return { success: false, error: error.message };
   }
 }

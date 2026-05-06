@@ -1,4 +1,4 @@
-
+﻿
 import { fetchAPI, getStrapiLocale } from '@/lib/strapi';
 
 // Get all categories (for navigation menu)
@@ -7,7 +7,7 @@ export async function getAllCategories(locale = 'bn') {
   try {
     return await fetchAPI(`/categories?populate=*&locale=${strapiLocale}&sort=name:asc`);
   } catch (error) {
-    console.error('Error fetching all categories:', error);
+    console.warn('Error fetching all categories:', error);
     return { data: [] };
   }
 }
@@ -79,8 +79,7 @@ export async function getCategoriesWithChildren(locale = 'bn') {
       
       return { ...parent, children };
     });
-  } catch (error) {
-    console.error('Error fetching categories with children:', error);
+  } catch {
     return [];
   }
 }

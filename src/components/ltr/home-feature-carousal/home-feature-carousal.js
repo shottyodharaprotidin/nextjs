@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import { getStrapiMedia } from "@/lib/strapi";
 import React, { useRef, useCallback } from 'react';
 import { useLanguage } from '@/lib/LanguageContext';
+import ImageWithFallback from "@/components/ui/ImageWithFallback";
 
 const dictionary = {
   en: {
@@ -60,7 +61,7 @@ const HomeFeatureCarousal = ({ data = [], isLoading = false }) => {
     >
       {items.map((article, index) => {
         const articleData = article?.attributes || article || {};
-        const imageUrl = getStrapiMedia(articleData.cover);
+        const imageUrl = getStrapiMedia(articleData.cover, null, ['small', 'medium']);
         const category = articleData.category?.name || articleData.category?.data?.attributes?.name || t.news;
         const slug = articleData.slug || '#';
         const title = articleData.title || t.loading;
@@ -70,11 +71,11 @@ const HomeFeatureCarousal = ({ data = [], isLoading = false }) => {
           <div key={article?.id || index} className="news-list-item">
             <div className="img-wrapper">
               <Link href={isPlaceholder ? '#' : `/article/${slug}`} className="thumb">
-                <img
+                <ImageWithFallback
                   src={imageUrl}
                   alt={title}
                   className="img-fluid"
-                  onError={(e) => { e.target.src = '/default.jpg'; }}
+                  sizes="(max-width: 767px) 50vw, (max-width: 1199px) 33vw, 20vw"
                   draggable={false}
                 />
                 <div className="link-icon">

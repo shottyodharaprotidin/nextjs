@@ -1,7 +1,36 @@
 const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || 'https://app.shottyodharaprotidin.com';
 const SERVER_API_TOKEN = process.env.STRAPI_API_TOKEN;
 const DEFAULT_TIMEOUT_MS = Number(process.env.NEXT_PUBLIC_API_TIMEOUT_MS || 8000);
-const DEFAULT_REVALIDATE_SECONDS = Number(process.env.NEXT_PUBLIC_STRAPI_REVALIDATE_SECONDS || 60);
+const DEFAULT_REVALIDATE_SECONDS = Number(process.env.NEXT_PUBLIC_STRAPI_REVALIDATE_SECONDS || 120);
+
+function withStrapiBaseUrl(url) {
+  if (!url) return null;
+  return url.startsWith('http') ? url : `${STRAPI_URL}${url}`;
+}
+
+function normalizeStrapiMedia(media) {
+  if (!media) return null;
+  if (media.data?.attributes) return media.data.attributes;
+  if (media.data) return media.data;
+  return media;
+}
+
+function pickPreferredFormat(media, preferredFormats = []) {
+  const normalizedMedia = normalizeStrapiMedia(media);
+  const formats = normalizedMedia?.formats || {};
+  const requestedFormats = Array.isArray(preferredFormats)
+    ? preferredFormats
+    : [preferredFormats].filter(Boolean);
+
+  for (const formatName of requestedFormats) {
+    const format = formats?.[formatName];
+    if (format?.url) {
+      return format;
+    }
+  }
+
+  return normalizedMedia;
+}
 
 function buildStrapiCacheTags(path) {
   const normalizedPath = String(path || '').split('?')[0].replace(/^\//, '');
@@ -31,6 +60,7 @@ export async function fetchAPI(path, options = {}) {
   const buildRequestOptions = (includeAuth = true) => {
     const headers = {
       'Content-Type': 'application/json',
+      ...(isServer ? { 'Connection': 'keep-alive' } : {}),
       ...(fetchOptions.headers || {}),
     };
 
@@ -67,7 +97,7 @@ export async function fetchAPI(path, options = {}) {
     
     if (!response.ok) {
       if (!silent) {
-        console.error(`Strapi API Error: ${response.status} ${response.statusText}`);
+        console.warn(`Strapi API Error: ${response.status} ${response.statusText}`);
       }
       const error = new Error(`Failed to fetch from Strapi: ${response.statusText}`);
       error.status = response.status;
@@ -85,13 +115,13 @@ export async function fetchAPI(path, options = {}) {
       timeoutError.statusText = 'Request Timeout';
       timeoutError.url = requestUrl;
       if (!silent) {
-        console.error('Strapi fetch timeout:', timeoutError);
+        console.warn('Strapi fetch timeout:', timeoutError);
       }
       throw timeoutError;
     }
 
     if (!silent) {
-      console.error('Strapi fetch error:', error);
+      console.warn('Strapi fetch error:', error);
     }
     throw error;
   } finally {
@@ -105,21 +135,10 @@ export async function fetchAPI(path, options = {}) {
  * Helper to get image URL from Strapi media
  * Supports both Strapi 4 (with .data.attributes) and Strapi 5 (flat structure)
  */
-export function getStrapiMedia(media, fallback = '/default.jpg') {
-  if (!media) return fallback;
-  
-  // Strapi 5 flat structure
-  if (media.url) {
-    return media.url.startsWith('http') ? media.url : `${STRAPI_URL}${media.url}`;
-  }
-  
-  // Strapi 4 structure with data wrapper
-  if (media.data?.attributes?.url) {
-    const { url } = media.data.attributes;
-    return url.startsWith('http') ? url : `${STRAPI_URL}${url}`;
-  }
-  
-  return fallback;
+export function getStrapiMedia(media, fallback = '/default.jpg', preferredFormats = []) {
+  const selectedMedia = pickPreferredFormat(media, preferredFormats);
+  const url = withStrapiBaseUrl(selectedMedia?.url);
+  return url || fallback;
 }
 
 // Helper to convert English digits to Bengali

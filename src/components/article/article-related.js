@@ -124,20 +124,22 @@ const ArticleRelated = ({ articles, locale = 'bn', articleSlug = '', articleTitl
                                 <div className="row row-margin">
                                     {chunk.map((article) => {
                                         const data = article.attributes || article;
-                                        const imageUrl = getStrapiMedia(data.cover);
+                                        const imageUrl = getStrapiMedia(data.cover, null, ['small', 'medium']);
                                         return (
                                             <div className="col-xs-6 col-sm-4 col-md-4 col-padding" key={article.id}>
                                                 <div className="grid-item">
                                                     <div className="grid-item-img">
                                                         <Link href={`/article/${data.slug}`}>
-                                                            <Image
-                                                                src={imageUrl || '/default.jpg'}
-                                                                className="img-fluid"
-                                                                alt={data.title}
-                                                                width={300}
-                                                                height={200}
-                                                                onError={(e) => e.target.style.display = 'none'}
-                                                            />
+                                                            {imageUrl && (
+                                                                <Image
+                                                                    src={imageUrl}
+                                                                    className="img-fluid"
+                                                                    alt={data.title}
+                                                                    width={300}
+                                                                    height={200}
+                                                                    sizes="(max-width: 767px) 50vw, (max-width: 1199px) 33vw, 300px"
+                                                                />
+                                                            )}
                                                         </Link>
                                                     </div>
                                                     <h5>

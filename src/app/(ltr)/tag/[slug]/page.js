@@ -61,7 +61,7 @@ const ArticleSkeleton = ({ t }) => (
     <article>
         <figure>
             <a href="#" className="news-image">
-                <img src="/default.jpg" alt="" className="img-fluid" />
+                <div className="enterprise-skeleton-image" />
             </a>
             <span className="post-category">...</span>
         </figure>
@@ -77,7 +77,7 @@ const ArticleSkeleton = ({ t }) => (
 const SliderSkeleton = ({ t }) => (
     <div className="slider-post post-height-1">
         <a href="#" className="news-image">
-            <img src="/default.jpg" alt="" className="img-fluid" />
+            <div className="enterprise-skeleton-image" />
         </a>
         <div className="post-text">
             <span className="post-category">{t.loading}</span>
@@ -97,7 +97,7 @@ function getAttr(article) {
 
 function ArticleCard({ article, locale }) {
     const a = getAttr(article);
-    const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
+    const coverUrl = getStrapiMedia(a.cover, null);
     const slug = a.slug || article?.id || '#';
     const title = a.title || '';
     const date = formatDate(a.publishedAt || a.createdAt, locale);
@@ -133,7 +133,7 @@ function ArticleCard({ article, locale }) {
 
 function SliderItem({ article, locale }) {
     const a = getAttr(article);
-    const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
+    const coverUrl = getStrapiMedia(a.cover, null);
     const slug = a.slug || article?.id || '#';
     const title = a.title || '';
     const date = formatDate(a.publishedAt || a.createdAt, locale);
@@ -147,11 +147,10 @@ function SliderItem({ article, locale }) {
         <div className="item">
             <div className="slider-post post-height-1">
                 <Link href={`/article/${slug}`} className="news-image">
-                    <img
+                    <ImageWithFallback
                         src={coverUrl}
                         alt={title}
                         className="img-fluid"
-                        onError={(e) => { e.target.src = '/default.jpg'; e.target.onerror = null; }}
                     />
                 </Link>
                 <div className="post-text">
@@ -170,7 +169,7 @@ function SliderItem({ article, locale }) {
 
 function GridItem({ article, locale }) {
     const a = getAttr(article);
-    const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
+    const coverUrl = getStrapiMedia(a.cover, null);
     const slug = a.slug || article?.id || '#';
     const title = a.title || '';
     const date = formatDate(a.publishedAt || a.createdAt, locale);
@@ -183,11 +182,10 @@ function GridItem({ article, locale }) {
         <div className="col-6 col-sm-6 thm-padding">
             <div className="slider-post post-height-2">
                 <Link href={`/article/${slug}`} className="news-image">
-                    <img
+                    <ImageWithFallback
                         src={coverUrl}
                         alt={title}
                         className="img-fluid"
-                        onError={(e) => { e.target.src = '/default.jpg'; e.target.onerror = null; }}
                     />
                 </Link>
                 <div className="post-text">
@@ -348,7 +346,7 @@ const TagPage = () => {
                                             <div className="col-6 col-sm-6 thm-padding" key={i}>
                                                 <div className="slider-post post-height-2">
                                                     <a href="#" className="news-image">
-                                                        <img src="/default.jpg" alt="" className="img-fluid" />
+                                                        <div className="enterprise-skeleton-image" />
                                                     </a>
                                                     <div className="post-text">
                                                         <span className="post-category">{t.loading}</span>

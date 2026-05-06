@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import Layout from '@/components/ltr/layout/layout';
 import useRemoveBodyClass from '@/components/ltr/useEffect-hook/useEffect-hook';
@@ -34,7 +34,7 @@ function getAttr(article) {
 
 function GridArticleCard({ article, locale }) {
     const a = getAttr(article);
-    const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
+    const coverUrl = getStrapiMedia(a.cover, null);
     const slug = a.slug || article?.id || '#';
     const title = a.title || '';
     const date = formatDate(a.publishedAt || a.createdAt, locale);
@@ -47,11 +47,10 @@ function GridArticleCard({ article, locale }) {
             <div className="grid-item mb-0 h-100 d-flex flex-column">
                 <div className="grid-item-img">
                     <Link href={`/article/${slug}`}>
-                        <img 
-                            src={coverUrl} 
-                            className="img-fluid" 
-                            alt={title} 
-                            onError={(e) => e.target.src = '/default.jpg'} 
+                        <ImageWithFallback
+                            src={coverUrl}
+                            className="img-fluid"
+                            alt={title}
                             style={{ height: '200px', width: '100%', objectFit: 'cover' }}
                         />
                         <div className="link-icon"><i className={`fa ${iconClass}`} /></div>

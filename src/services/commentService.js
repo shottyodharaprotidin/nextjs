@@ -1,4 +1,4 @@
-
+﻿
 import { fetchAPI } from '@/lib/strapi';
 
 function isApprovedComment(comment) {
@@ -63,7 +63,7 @@ export async function createComment(articleDocumentId, authorName, authorEmail, 
       }
     );
   } catch (error) {
-    console.error('createComment failed:', error);
+    console.warn('createComment failed:', error);
     throw error;
   }
 }

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Weather Service using Open-Meteo API (free, no API key required)
  * Uses geolocation or defaults to Dhaka, Bangladesh
  */
@@ -54,7 +54,7 @@ async function getLocationName(lat, lon, locale = 'en') {
     if (!city && !country) return '';
     return city && country && city !== country ? `${city}, ${country}` : city || country;
   } catch (error) {
-    console.error('Location lookup error:', error);
+    console.warn('Location lookup error:', error);
     return '';
   }
 }
@@ -86,7 +86,7 @@ export async function getCurrentWeather(lat = DEFAULT_LAT, lon = DEFAULT_LON, lo
 
     return { temp, weatherCode, description: localizeWeatherDescription(description, locale), icon };
   } catch (error) {
-    console.error('Weather service error:', error);
+    console.warn('Weather service error:', error);
     return { temp: null, weatherCode: null, description: localizeWeatherDescription('N/A', locale), icon: 'cloudy' };
   }
 }
@@ -167,7 +167,7 @@ export async function getWeatherForecast(lat = DEFAULT_LAT, lon = DEFAULT_LON, l
       daily,
     };
   } catch (error) {
-    console.error('Weather forecast error:', error);
+    console.warn('Weather forecast error:', error);
     return {
       currentTemp: null,
       apparentTemp: null,

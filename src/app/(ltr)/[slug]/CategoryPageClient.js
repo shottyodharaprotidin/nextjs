@@ -59,7 +59,7 @@ function getAttr(article) {
 
 function ArticleCard({ article, categoryName, locale }) {
     const a = getAttr(article);
-    const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
+    const coverUrl = getStrapiMedia(a.cover, null, ['medium', 'small']);
     const slug = a.slug || article?.id || '#';
     const title = a.title || '';
     const date = formatDate(a.publishedAt || a.createdAt, locale);
@@ -78,6 +78,7 @@ function ArticleCard({ article, categoryName, locale }) {
                         width={345}
                         alt={title}
                         className="img-fluid"
+                        sizes="(max-width: 1199px) 100vw, 345px"
                     />
                 </Link>
                 <span className="post-category">{catName}</span>
@@ -95,7 +96,7 @@ function ArticleCard({ article, categoryName, locale }) {
 
 function SliderItem({ article, categoryName, locale }) {
     const a = getAttr(article);
-    const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
+    const coverUrl = getStrapiMedia(a.cover, null, ['large', 'medium']);
     const slug = a.slug || article?.id || '#';
     const title = a.title || '';
     const date = formatDate(a.publishedAt || a.createdAt, locale);
@@ -109,11 +110,11 @@ function SliderItem({ article, categoryName, locale }) {
         <div className="item">
             <div className="slider-post post-height-1">
                 <Link href={`/article/${slug}`} className="news-image">
-                    <img
+                    <ImageWithFallback
                         src={coverUrl}
                         alt={title}
                         className="img-fluid"
-                        onError={(e) => { e.target.src = '/default.jpg'; e.target.onerror = null; }}
+                        sizes="(max-width: 1199px) 100vw, 50vw"
                     />
                 </Link>
                 <div className="post-text">
@@ -132,7 +133,7 @@ function SliderItem({ article, categoryName, locale }) {
 
 function GridItem({ article, categoryName, locale }) {
     const a = getAttr(article);
-    const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
+    const coverUrl = getStrapiMedia(a.cover, null, ['small', 'medium']);
     const slug = a.slug || article?.id || '#';
     const title = a.title || '';
     const date = formatDate(a.publishedAt || a.createdAt, locale);
@@ -145,11 +146,11 @@ function GridItem({ article, categoryName, locale }) {
         <div className="col-6 col-sm-6 thm-padding">
             <div className="slider-post post-height-2">
                 <Link href={`/article/${slug}`} className="news-image">
-                    <img
+                    <ImageWithFallback
                         src={coverUrl}
                         alt={title}
                         className="img-fluid"
-                        onError={(e) => { e.target.src = '/default.jpg'; e.target.onerror = null; }}
+                        sizes="(max-width: 767px) 50vw, 240px"
                     />
                 </Link>
                 <div className="post-text">
@@ -493,7 +494,7 @@ const CategoryPage = ({ initialData = null, slug = '', page = 1 }) => {
                                 {/* ADVERTISEMENT */}
                                 <div className="add-inner">
                                     <ImageWithFallback
-                                        src={getStrapiMedia(featuredImage, '/default.jpg')}
+                                        src={getStrapiMedia(featuredImage, null)}
                                         className="img-fluid"
                                         alt={categoryName}
                                         width={300}

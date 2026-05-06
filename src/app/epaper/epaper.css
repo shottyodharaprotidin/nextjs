@@ -9,6 +9,8 @@
   background: #fff;
   min-height: 80vh;
   padding-bottom: 30px;
+  font-size: 16px;
+  line-height: 1.8;
 }
 .epaper-root[data-dark="true"],
 [data-theme=skin-dark] .epaper-root {
@@ -74,7 +76,7 @@
   border-color: #eb0254;
 }
 .epaper-date-display {
-  font-size: 14px;
+  font-size: 16px;
   color: #333;
   white-space: nowrap;
   pointer-events: none;
@@ -124,7 +126,7 @@
   padding: 0 4px;
 }
 .epaper-cal-title {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   color: #333;
 }
@@ -164,7 +166,7 @@
 }
 .epaper-cal-dayname {
   text-align: center;
-  font-size: 12px;
+  font-size: 14px;
   color: #999;
   padding: 4px 0;
   font-weight: 500;
@@ -176,8 +178,8 @@
 }
 .epaper-cal-cell {
   text-align: center;
-  padding: 6px 0;
-  font-size: 13px;
+  padding: 7px 0;
+  font-size: 15px;
   border-radius: 4px;
   cursor: pointer;
   color: #333;
@@ -234,12 +236,12 @@
 .epaper-page-nums::-webkit-scrollbar { display: none; }
 .epaper-page-num {
   flex-shrink: 0;
-  min-width: 32px;
-  padding: 4px 8px;
+  min-width: 36px;
+  padding: 5px 10px;
   border: 1px solid #d9d9d9;
   background: #fff;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 16px;
   color: #333;
   text-align: center;
   transition: all 0.2s;
@@ -280,14 +282,14 @@
 
 /* Edition selector */
 .epaper-edition-select {
-  font-size: 14px;
-  padding: 6px 12px;
+  font-size: 16px;
+  padding: 7px 14px;
   border: 1px solid #d9d9d9;
   border-radius: 6px;
   background: #fff;
   color: #333;
   cursor: pointer;
-  min-width: 120px;
+  min-width: 140px;
   appearance: auto;
 }
 .epaper-root[data-dark="true"] .epaper-edition-select,
@@ -299,10 +301,10 @@
 
 /* All pages button */
 .epaper-all-pages-btn {
-  font-size: 14px;
+  font-size: 16px;
   border: 1px solid #eb0254;
   border-radius: 6px;
-  padding: 6px 16px;
+  padding: 8px 18px;
   background: transparent;
   color: #eb0254;
   cursor: pointer;
@@ -320,7 +322,7 @@
   padding: 120px 0;
   color: #999;
 }
-.epaper-loading p { font-size: 16px; }
+.epaper-loading p { font-size: 18px; }
 .epaper-empty {
   text-align: center;
   padding: 120px 20px;
@@ -331,8 +333,8 @@
   max-width: 500px;
 }
 .epaper-root[data-dark="true"] .epaper-empty { background: #1e1e1e; color: #aaa; }
-.epaper-empty h3 { font-size: 22px; margin-bottom: 10px; font-weight: bold; }
-.epaper-empty p { font-size: 15px; color: #999; }
+.epaper-empty h3 { font-size: 26px; margin-bottom: 12px; font-weight: bold; line-height: 1.5; }
+.epaper-empty p { font-size: 18px; color: #999; line-height: 1.7; }
 
 /* ─── ALL PAGES GRID ─── */
 .epaper-grid-view {
@@ -363,10 +365,11 @@
 }
 .epaper-grid-label {
   text-align: center;
-  font-size: 13px;
-  padding: 6px 0;
+  font-size: 15px;
+  padding: 8px 0;
   background: #222;
   color: #fff;
+  line-height: 1.6;
 }
 
 /* ─── MAIN VIEWER (9-col Grid: 1:4:4) ─── */
@@ -435,10 +438,11 @@
 }
 .epaper-thumb-label {
   text-align: center;
-  font-size: 14px;
-  padding: 4px 0;
+  font-size: 16px;
+  padding: 6px 0;
   background: #111827;
   color: #fff;
+  line-height: 1.6;
 }
 .epaper-thumb-label.active {
   background: #eb0254;
@@ -601,11 +605,11 @@
   justify-content: flex-end;
   align-items: center;
   border: 1px solid #e5e7eb;
-  padding: 12px;
+  padding: 14px;
   margin-bottom: 8px;
   background: #f0fdf4; /* green-50 */
   gap: 12px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .epaper-root[data-dark="true"] .epaper-share-bar {
   background: #022c22;
@@ -682,6 +686,20 @@
   align-items: center;
   margin-bottom: 12px;
 }
+.epaper-highlight-card h3,
+.epaper-highlight-card h4,
+.epaper-highlight-card h5 {
+  font-size: 19px;
+  line-height: 1.75;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.epaper-highlight-card p,
+.epaper-highlight-card span,
+.epaper-highlight-card a {
+  font-size: 16px;
+  line-height: 1.8;
+}
 .epaper-clear-active {
   display: none; /* Hidden as requested */
 }
@@ -690,7 +708,8 @@
   text-align: center;
   padding: 40px 20px;
   color: #666;
-  font-size: 14px;
+  font-size: 17px;
+  line-height: 1.8;
   border: 1px dashed #ccc;
   border-radius: 8px;
 }
@@ -797,8 +816,8 @@
 
 .ant-modal-body {
   padding: 24px;
-  font-size: 14px;
-  line-height: 1.5714285714285714;
+  font-size: 17px;
+  line-height: 1.8;
   word-wrap: break-word;
 }
 
@@ -821,7 +840,7 @@
   color: #fff !important;
 }
 .modal-share-bar .share-label {
-  font-size: 14px;
+  font-size: 16px;
 }
 .modal-share-bar .share-icons {
   display: flex;

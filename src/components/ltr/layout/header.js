@@ -11,6 +11,7 @@ import { getCategoriesWithChildren } from '@/services/categoryService';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useHeaderData } from '@/lib/HeaderDataContext';
 import ThemeChanger from '../style-selectors/style-selector';
+import ImageWithFallback from '@/components/ui/ImageWithFallback';
 
 const WiDaySunny = dynamic(() => import('weather-icons-react').then((mod) => mod.WiDaySunny), { ssr: false });
 const WiDayCloudy = dynamic(() => import('weather-icons-react').then((mod) => mod.WiDayCloudy), { ssr: false });
@@ -109,6 +110,51 @@ const normalizeMenuCollection = (items) => Array.isArray(items)
     ? items.map(normalizeMenuItem).filter(Boolean)
     : [];
 
+const DEFAULT_HEADER_MENU = {
+    en: [
+        { __component: 'navigation.base-link', title: 'Home', url: '/' },
+        { __component: 'navigation.base-link', title: 'Top News', url: '/top-news' },
+        {
+            __component: 'navigation.dropdown-menu',
+            title: 'Categories',
+            subMenus: [
+                { __component: 'navigation.base-link', title: 'Politics', url: '/politics' },
+                { __component: 'navigation.base-link', title: 'Economy', url: '/economy' },
+                { __component: 'navigation.base-link', title: 'International', url: '/international' },
+                { __component: 'navigation.base-link', title: 'Sports', url: '/sports' },
+                { __component: 'navigation.base-link', title: 'Entertainment', url: '/entertainment' },
+                { __component: 'navigation.base-link', title: 'Health', url: '/health' },
+                { __component: 'navigation.base-link', title: 'Technology', url: '/technology' },
+                { __component: 'navigation.base-link', title: 'Education', url: '/education' },
+            ],
+        },
+        { __component: 'navigation.base-link', title: 'E-Paper', url: '/epaper' },
+        { __component: 'navigation.base-link', title: 'Videos', url: '/videos' },
+        { __component: 'navigation.base-link', title: 'Contact', url: '/contact' },
+    ],
+    bn: [
+        { __component: 'navigation.base-link', title: 'হোম', url: '/' },
+        { __component: 'navigation.base-link', title: 'শীর্ষ সংবাদ', url: '/top-news' },
+        {
+            __component: 'navigation.dropdown-menu',
+            title: 'বিভাগ',
+            subMenus: [
+                { __component: 'navigation.base-link', title: 'রাজনীতি', url: '/politics' },
+                { __component: 'navigation.base-link', title: 'অর্থনীতি', url: '/economy' },
+                { __component: 'navigation.base-link', title: 'আন্তর্জাতিক', url: '/international' },
+                { __component: 'navigation.base-link', title: 'খেলাধুলা', url: '/sports' },
+                { __component: 'navigation.base-link', title: 'বিনোদন', url: '/entertainment' },
+                { __component: 'navigation.base-link', title: 'স্বাস্থ্য', url: '/health' },
+                { __component: 'navigation.base-link', title: 'প্রযুক্তি', url: '/technology' },
+                { __component: 'navigation.base-link', title: 'শিক্ষা', url: '/education' },
+            ],
+        },
+        { __component: 'navigation.base-link', title: 'ই-পেপার', url: '/epaper' },
+        { __component: 'navigation.base-link', title: 'ভিডিও', url: '/videos' },
+        { __component: 'navigation.base-link', title: 'যোগাযোগ', url: '/contact' },
+    ],
+};
+
 // Helper function to get weather icon
 const getWeatherIcon = (iconName) => {
     switch (iconName) {
@@ -126,13 +172,6 @@ const getWeatherIcon = (iconName) => {
 const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = null }) => {
     const contextHeaderData = useHeaderData();
     const seedHeaderData = initialHeaderData || contextHeaderData;
-    const hasServerHeaderSeed = Boolean(
-        seedHeaderData?.headerMenuItems?.length ||
-        seedHeaderData?.mobileMenuItems?.length ||
-        seedHeaderData?.sidebarMenuItems?.length ||
-        seedHeaderData?.categoryTree?.length ||
-        seedHeaderData?.headerTopData
-    );
 
     const { locale } = useLanguage();
     const [weather, setWeather] = useState(seedHeaderData?.headerWeather || { temp: null, weatherCode: null, icon: 'cloudy' });
@@ -188,10 +227,6 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
     }, [locale]);
 
     useEffect(() => {
-        if (hasServerHeaderSeed) {
-            return;
-        }
-
         if (typeof window !== 'undefined') {
             try {
                 const cachedHeaderMenu = window.localStorage.getItem(`headerMenu:${locale}`) || window.localStorage.getItem('headerMenu:last');
@@ -215,11 +250,28 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
         }
 
         // Fetch header menu items from the relocated structure
-        getMenuItems('header', locale).then(res => {
-            const headerMenuData = res?.data || [];
+        getMenuItems('header', locale).then(async (res) => {
+            let effectiveResponse = res;
+            const isEnglishLocale = locale === 'en';
+            const headerItems = res?.data || [];
+            const headerAttrs = res?.attributes || {};
+            const hasHeaderContent = headerItems.length > 0 || (headerAttrs.mobileMenu || []).length > 0;
+
+            // If English locale is empty, reuse Bengali menu so editors can review structure.
+            if (isEnglishLocale && !hasHeaderContent) {
+                try {
+                    const fallback = await getMenuItems('header', 'bn');
+                    if ((fallback?.data || []).length > 0 || (fallback?.attributes?.mobileMenu || []).length > 0) {
+                        effectiveResponse = fallback;
+                    }
+                } catch {
+                }
+            }
+
+            const headerMenuData = effectiveResponse?.data || [];
             setMenuItems(headerMenuData);
-            // Extract logo and mobile menu from header attributes
-            const attrs = res?.attributes || {};
+
+            const attrs = effectiveResponse?.attributes || {};
             if (attrs.logo) setHeaderLogo(getStrapiMedia(attrs.logo));
             const mobileMenuData = attrs.mobileMenu || [];
             setMobileMenuItems(mobileMenuData);
@@ -233,42 +285,68 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                 } catch {
                 }
             }
-        });
+        }).catch(() => {});
 
         // Fetch sidebar menu items
-        getMenuItems('sidebar', locale).then(res => {
-            if (setSidebarMenuItems) {
-                setSidebarMenuItems(res?.data || []);
-                setSidebarData(res?.attributes || null);
+        getMenuItems('sidebar', locale).then(async (res) => {
+            let effectiveResponse = res;
+            const isEnglishLocale = locale === 'en';
+            const sidebarItems = res?.data || [];
+            const sidebarAttrs = res?.attributes || {};
+            const hasSidebarContent = sidebarItems.length > 0 || !!sidebarAttrs?.description || !!sidebarAttrs?.logo;
+
+            if (isEnglishLocale && !hasSidebarContent) {
+                try {
+                    const fallback = await getMenuItems('sidebar', 'bn');
+                    if ((fallback?.data || []).length > 0 || fallback?.attributes?.description || fallback?.attributes?.logo) {
+                        effectiveResponse = fallback;
+                    }
+                } catch {
+                }
             }
-        });
+
+            if (setSidebarMenuItems) {
+                setSidebarMenuItems(effectiveResponse?.data || []);
+                setSidebarData(effectiveResponse?.attributes || null);
+            }
+        }).catch(() => {});
 
         // Fetch categories tree for mega menu
-        getCategoriesWithChildren(locale).then(tree => {
-            setCategoryTree(tree || []);
-        });
+        getCategoriesWithChildren(locale).then(async (tree) => {
+            let effectiveTree = tree || [];
+            if (locale === 'en' && effectiveTree.length === 0) {
+                try {
+                    const fallbackTree = await getCategoriesWithChildren('bn');
+                    if ((fallbackTree || []).length > 0) {
+                        effectiveTree = fallbackTree;
+                    }
+                } catch {
+                }
+            }
+            setCategoryTree(effectiveTree);
+        }).catch(() => {});
         
         const fetchHeaderWeather = async () => {
-            const coords = await resolveClientLocation(locale);
-            const lat = coords?.lat;
-            const lon = coords?.lon;
-
-            const data = await getCurrentWeather(lat, lon, locale, { noCache: true });
-            setWeather(data);
+            try {
+                const coords = await resolveClientLocation(locale);
+                const lat = coords?.lat;
+                const lon = coords?.lon;
+                const data = await getCurrentWeather(lat, lon, locale, { noCache: true });
+                setWeather(data);
+            } catch {
+            }
         };
 
         fetchHeaderWeather();
-    }, [locale, hasServerHeaderSeed]);
+    }, [locale]);
 
     const toggleSidebarSubMenu = (itemId) => {
         setExpandedSidebarItems(prev => ({ ...prev, [itemId]: !prev[itemId] }));
     };
 
     useEffect(() => {
-        // Set current date on mount to avoid hydration mismatch, including Bangla Date
-        if (!currentDate) {
-            setCurrentDate(formatDate(new Date().toISOString(), locale, true));
-        }
+        // Always update date when locale changes (no blank intermediate state)
+        setCurrentDate(formatDate(new Date().toISOString(), locale, true));
 
         // Update document title and html lang when locale changes
         if (typeof document !== 'undefined') {
@@ -290,29 +368,39 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
     }, [locale]);
 
     useEffect(() => {
+        const handleCloseSidebar = () => {
+            setSidebarActive(false);
+            setOverlayActive(false);
+        };
+        const handleToggleSidebar = () => {
+            setSidebarActive(prev => !prev);
+            setOverlayActive(prev => !prev);
+        };
+
         const dismissOverlay = document.querySelector('#dismiss');
         const overlay = document.querySelector('.overlay');
         const navIcon = document.querySelector('#nav-icon');
 
         if (dismissOverlay && overlay) {
-            dismissOverlay.addEventListener('click', closeSidebar);
-            overlay.addEventListener('click', closeSidebar);
+            dismissOverlay.addEventListener('click', handleCloseSidebar);
+            overlay.addEventListener('click', handleCloseSidebar);
         }
 
         if (navIcon) {
-            navIcon.addEventListener('click', toggleSidebar);
+            navIcon.addEventListener('click', handleToggleSidebar);
         }
 
         return () => {
             if (dismissOverlay && overlay) {
-                dismissOverlay.removeEventListener('click', closeSidebar);
-                overlay.removeEventListener('click', closeSidebar);
+                dismissOverlay.removeEventListener('click', handleCloseSidebar);
+                overlay.removeEventListener('click', handleCloseSidebar);
             }
             if (navIcon) {
-                navIcon.removeEventListener('click', toggleSidebar);
+                navIcon.removeEventListener('click', handleToggleSidebar);
             }
         };
-    }, [isSidebarActive, isOverlayActive]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     // Auto-shrink navbar font to fit in one row
     useEffect(() => {
@@ -600,8 +688,8 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                                     <div className="col-menu-video col-md-3" key={vIndex}>
                                         <Link className="video-nav-item" href={videoUrl}>
                                             <div className="img-wrapper">
-                                                <img
-                                                    src={getStrapiMedia(video.thumbnail) || "/assets/images/gallery-235x160-1.jpg"}
+                                                <ImageWithFallback
+                                                    src={getStrapiMedia(video.thumbnail, null)}
                                                     alt={video.title}
                                                     className="img-fluid"
                                                 />
@@ -663,8 +751,8 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
     };
 
     const renderDate = () => {
-        if (!currentDate) return null;
-        const parts = currentDate.split(', ');
+        const dateStr = currentDate || formatDate(new Date().toISOString(), locale, true);
+        const parts = dateStr.split(', ');
         if (parts.length > 1) {
             const dayLabel = locale === 'en' ? parts[0].toUpperCase() : parts[0];
             return (
@@ -682,10 +770,15 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
     const normalizedMenuItems = normalizeMenuCollection(menuItems);
     const normalizedMobileMenuItems = normalizeMenuCollection(mobileMenuItems);
 
-    const fallbackMenuItems = categoryTree.slice(0, 10).map((cat) => ({
+    const fallbackMenuItemsFromCategories = categoryTree.slice(0, 10).map((cat) => ({
         title: cat?.name || '',
         url: cat?.slug ? `/${cat.slug}` : '#',
     }));
+
+    const defaultMenuItemsByLocale = normalizeMenuCollection(DEFAULT_HEADER_MENU[locale] || DEFAULT_HEADER_MENU.bn);
+    const fallbackMenuItems = fallbackMenuItemsFromCategories.length > 0
+        ? fallbackMenuItemsFromCategories
+        : defaultMenuItemsByLocale;
 
     const desktopMenuItems = normalizedMenuItems.length > 0 ? normalizedMenuItems : fallbackMenuItems;
 
@@ -708,6 +801,9 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
     });
 
     const mobileNavItems = resolvedMobileMenuItems.length > 0 ? resolvedMobileMenuItems : desktopMenuItems;
+
+    const normalizedSidebarMenuItems = normalizeMenuCollection(sidebarMenuItems);
+    const sidebarNavItems = normalizedSidebarMenuItems.length > 0 ? normalizedSidebarMenuItems : desktopMenuItems;
 
     const normalizeMenuUrl = (slug) => {
         const normalizedSlug = normalizeMenuPath(slug);
@@ -952,12 +1048,14 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                                 </div>
                                 <div className="col-sm-8 text-end">
                                     <Link href={adsData?.headerBannerLink || '#'}>
-                                        <img 
-                                            src={getStrapiMedia(adsData?.headerBanner) || "/assets/images/add728x90-1.jpg"} 
-                                            alt="Header Banner" 
-                                            style={{ width: '728px', height: '90px', objectFit: 'cover' }}
-                                            className="img-fluid"
-                                        />
+                                        {getStrapiMedia(adsData?.headerBanner, null) && (
+                                            <img
+                                                src={getStrapiMedia(adsData?.headerBanner, null)}
+                                                alt="Header Banner"
+                                                style={{ width: '728px', height: '90px', objectFit: 'cover' }}
+                                                className="img-fluid"
+                                            />
+                                        )}
                                     </Link>
                                 </div>
                             </div>
@@ -1221,13 +1319,15 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                                     <img src="/assets/images/logo-white.png" alt="Logo" height={50} />
                                 )}
                             </Link>
-                            <p className="sidebar-description">
-                                {sidebarData?.description || globalSettings?.data?.attributes?.siteDescription || "It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout."}
-                            </p>
+                            {String(sidebarData?.description || globalSettings?.data?.attributes?.siteDescription || '').trim() ? (
+                                <p className="sidebar-description">
+                                    {sidebarData?.description || globalSettings?.data?.attributes?.siteDescription}
+                                </p>
+                            ) : null}
                         </div>
                         <ul className="nav d-block flex-column my-4">
-                            {sidebarMenuItems.length > 0 ? (
-                                sidebarMenuItems.map((item, index) => {
+                            {sidebarNavItems.length > 0 ? (
+                                sidebarNavItems.map((item, index) => {
                                     const data = item.attributes || item;
                                     const title = data.title;
                                     const url = data.url || '#';
@@ -1248,9 +1348,7 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                                         </li>
                                     );
                                 })
-                            ) : (
-                                <li className="nav-item"><span className="nav-link">No menu item</span></li>
-                            )}
+                            ) : null}
                         </ul>
                     </div>
                 </nav>

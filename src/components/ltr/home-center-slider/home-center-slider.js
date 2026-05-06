@@ -1,9 +1,12 @@
-"use client";
+﻿"use client";
 
+import "owl.carousel/dist/assets/owl.carousel.css";
+import "owl.carousel/dist/assets/owl.theme.default.css";
 import Link from "next/link";
 import { getStrapiMedia } from "@/lib/strapi";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useLanguage } from '@/lib/LanguageContext';
+import ImageWithFallback from "@/components/ui/ImageWithFallback";
 
 const AUTOPLAY_MS = 4000;
 
@@ -19,7 +22,6 @@ const HomeCenterSlider = ({ data = [], isLoading = false }) => {
   const items = data.slice(0, 5);
 
   const [current, setCurrent] = useState(0);
-  const [isHydrated, setIsHydrated] = useState(false);
   const hoveredRef = useRef(false);
   const timerRef = useRef(null);
 
@@ -27,9 +29,18 @@ const HomeCenterSlider = ({ data = [], isLoading = false }) => {
     setCurrent((index + items.length) % items.length);
   }, [items.length]);
 
-  // Reset index when data changes
-  useEffect(() => { setCurrent(0); }, [items.length]);
-  useEffect(() => { setIsHydrated(true); }, []);
+  const goPrev = useCallback(() => {
+    setCurrent(c => (c - 1 + items.length) % items.length);
+  }, [items.length]);
+
+  const goNext = useCallback(() => {
+    setCurrent(c => (c + 1) % items.length);
+  }, [items.length]);
+
+  // Reset index when data shrinks below current
+  useEffect(() => {
+    setCurrent(c => (c >= items.length ? 0 : c));
+  }, [items.length]);
 
   // Autoplay
   useEffect(() => {
@@ -72,7 +83,7 @@ const HomeCenterSlider = ({ data = [], isLoading = false }) => {
       <div className="owl-stage-outer" style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
         {items.map((article, index) => {
           const articleData = article.attributes || article;
-          const imageUrl = getStrapiMedia(articleData.cover);
+          const imageUrl = getStrapiMedia(articleData.cover, null, ['large', 'medium']);
           const category = articleData.category?.name || articleData.category?.data?.attributes?.name || t.news;
           const slug = articleData.slug || '#';
           const title = articleData.title || '';
@@ -87,7 +98,7 @@ const HomeCenterSlider = ({ data = [], isLoading = false }) => {
               style={{
                 position: 'absolute', inset: 0,
                 opacity: isActive ? 1 : 0,
-                transition: isHydrated ? 'opacity 0.6s ease' : 'none',
+                transition: 'opacity 0.6s ease',
                 pointerEvents: isActive ? 'auto' : 'none',
                 zIndex: isActive ? 1 : 0,
               }}
@@ -95,14 +106,15 @@ const HomeCenterSlider = ({ data = [], isLoading = false }) => {
             >
               <div className="slider-post post-height-1">
                 <Link href={`/article/${slug}`} className="news-image">
-                  <img
+                  <ImageWithFallback
                     src={imageUrl}
                     alt={title}
                     className="img-fluid"
+                    sizes="(max-width: 1199px) 100vw, 50vw"
+                    priority={index === 0}
                     loading={index === 0 ? 'eager' : 'lazy'}
                     fetchPriority={index === 0 ? 'high' : 'auto'}
                     decoding="async"
-                    onError={(e) => { e.target.src = '/default.jpg'; }}
                   />
                 </Link>
                 <div className="post-text">
@@ -124,6 +136,17 @@ const HomeCenterSlider = ({ data = [], isLoading = false }) => {
           );
         })}
       </div>
+
+      {items.length > 1 && (
+        <div className="owl-nav">
+          <button className="owl-prev" onClick={goPrev} aria-label="Previous slide">
+            <i className="fa fa-angle-left" />
+          </button>
+          <button className="owl-next" onClick={goNext} aria-label="Next slide">
+            <i className="fa fa-angle-right" />
+          </button>
+        </div>
+      )}
 
       <div className="owl-dots">
         {items.map((_, i) => (

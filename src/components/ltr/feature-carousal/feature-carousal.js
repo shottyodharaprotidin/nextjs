@@ -1,215 +1,42 @@
+"use client";
 
+import Link from "next/link";
+import ImageWithFallback from "@/components/ui/ImageWithFallback";
+import { getStrapiMedia } from "@/lib/strapi";
 
-import dynamic from "next/dynamic";
-import "owl.carousel/dist/assets/owl.carousel.css";
-import "owl.carousel/dist/assets/owl.theme.default.css";
-import 'animate.css/animate.css'
-
-
-if (typeof window !== "undefined") {
-    window.$ = window.jQuery = typeof window !== "undefined" && require("jquery");
-}
-// This is for Next.js. On Rect JS remove this line
-const OwlCarousel = dynamic(() => import("react-owl-carousel"), {
-    ssr: false,
-});
-
-const FeatureCarousal = () => {
-    const optionFive={
-        loop: true,
-        nav: false,
-        dots: false,
-        lazyLoad: true,
-        autoplay: true,
-        autoplayTimeout: 4000, //Set AutoPlay to 4 seconds
-        autoplayHoverPause: true,
-        responsive: {
-            0: {
-                items: 1
-            }
-            , 479: {
-                items: 2
-            }
-            , 768: {
-                items: 2
-            }
-            , 980: {
-                items: 3
-            }
-            , 1199: {
-                items: 4
-            }
-        }
-    }
+const FeatureCarousal = ({ items = [], isLoading = false }) => {
+  if (isLoading) {
     return (
-        <OwlCarousel id="featured-owl" {...optionFive}>
-        <div className="item">
-            <div className="featured-post">
-                <a href="#" className="news-image">
-                    <img
-                        src="/default.jpg"
-                        alt=""
-                        className="img-fluid"
-                    />
-                </a>
-                <div className="reatting">
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star-half-o" />
-                    <i className="fa fa-star-o" />
-                </div>
-                <div className="post-text">
-                    <span className="post-category">Business</span>
-                    <h4>Lorem Ipsum is simply dummy text of the printing </h4>
-                    <ul className="authar-info d-flex flex-wrap">
-                        <li>
-                            <i className="ti ti-timer" /> May 15, 2016
-                        </li>
-                        <li className="like">
-                            <a href="#">
-                                <i className="ti ti-thumb-up" />
-                                15 likes
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div className="item">
-            <div className="featured-post">
-                <a href="#" className="news-image">
-                    <img
-                        src="/default.jpg"
-                        alt=""
-                        className="img-fluid"
-                    />
-                </a>
-                <div className="reatting">
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star-half-o" />
-                    <i className="fa fa-star-o" />
-                </div>
-                <div className="post-text">
-                    <span className="post-category">Business</span>
-                    <h4>Lorem Ipsum is simply dummy text of the printing </h4>
-                    <ul className="authar-info d-flex flex-wrap">
-                        <li>
-                            <i className="ti ti-timer" /> May 15, 2016
-                        </li>
-                        <li className="like">
-                            <a href="#">
-                                <i className="ti ti-thumb-up" />
-                                15 likes
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div className="item">
-            <div className="featured-post">
-                <a href="#" className="news-image">
-                    <img
-                        src="/default.jpg"
-                        alt=""
-                        className="img-fluid"
-                    />
-                </a>
-                <div className="reatting">
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star-half-o" />
-                    <i className="fa fa-star-o" />
-                </div>
-                <div className="post-text">
-                    <span className="post-category">Business</span>
-                    <h4>Lorem Ipsum is simply dummy text of the printing </h4>
-                    <ul className="authar-info d-flex flex-wrap">
-                        <li>
-                            <i className="ti ti-timer" /> May 15, 2016
-                        </li>
-                        <li className="like">
-                            <a href="#">
-                                <i className="ti ti-thumb-up" />
-                                15 likes
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div className="item">
-            <div className="featured-post">
-                <a href="#" className="news-image">
-                    <img
-                        src="/default.jpg"
-                        alt=""
-                        className="img-fluid"
-                    />
-                </a>
-                <div className="reatting">
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star-half-o" />
-                    <i className="fa fa-star-o" />
-                </div>
-                <div className="post-text">
-                    <span className="post-category">Business</span>
-                    <h4>Lorem Ipsum is simply dummy text of the printing </h4>
-                    <ul className="authar-info d-flex flex-wrap">
-                        <li>
-                            <i className="ti ti-timer" /> May 15, 2016
-                        </li>
-                        <li className="like">
-                            <a href="#">
-                                <i className="ti ti-thumb-up" />
-                                15 likes
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div className="item">
-            <div className="featured-post">
-                <a href="#" className="news-image">
-                    <img
-                        src="/default.jpg"
-                        alt=""
-                        className="img-fluid"
-                    />
-                </a>
-                <div className="reatting">
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star" />
-                    <i className="fa fa-star-half-o" />
-                    <i className="fa fa-star-o" />
-                </div>
-                <div className="post-text">
-                    <span className="post-category">Business</span>
-                    <h4>Lorem Ipsum is simply dummy text of the printing </h4>
-                    <ul className="authar-info d-flex flex-wrap">
-                        <li>
-                            <i className="ti ti-timer" /> May 15, 2016
-                        </li>
-                        <li className="like">
-                            <a href="#">
-                                <i className="ti ti-thumb-up" />
-                                15 likes
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </OwlCarousel>
+      <div id="featured-owl" className="enterprise-skeleton-wrap">
+        {[1, 2, 3, 4].map((item) => (
+          <div className="item" key={item}>
+            <div className="enterprise-skeleton-image" />
+            <div className="enterprise-skeleton-line enterprise-skeleton-line-sm" />
+          </div>
+        ))}
+      </div>
     );
+  }
+
+  if (!items.length) return null;
+
+  return (
+    <div id="featured-owl">
+      {items.slice(0, 8).map((item) => {
+        const data = item.attributes || item;
+        return (
+          <div className="item" key={item.id || data.documentId || data.slug}>
+            <div className="featured-post">
+              <Link href={data.slug ? `/article/${data.slug}` : "#"} className="news-image"><ImageWithFallback src={getStrapiMedia(data.cover, null, ['medium', 'small'])} alt={data.title || "Article"} className="img-fluid" sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 320px" /></Link>
+              <div className="post-text">
+                <h4>{data.title}</h4>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 };
 
 export default FeatureCarousal;

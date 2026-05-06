@@ -151,7 +151,7 @@ const getCachedHomeInitialData = unstable_cache(async (locale = "bn") => {
       serverTimestamp: Date.now(),
     };
   }
-}, ["home-initial-data"], { revalidate: 60 });
+}, ["home-initial-data"], { revalidate: 120, tags: ['strapi', 'strapi:articles'] });
 
 export async function getHomeInitialData(locale = "bn") {
   return getCachedHomeInitialData(locale);

@@ -33,7 +33,7 @@ export default async function FaqPage() {
     const faqData = faqsResponse?.data || {};
     const faqs = faqData?.items || [];
     const globalSettings = globalSettingsResponse?.data || null;
-    const headerImage = getStrapiMedia(faqData?.faqHeaderImage, "/default.jpg");
+    const headerImage = getStrapiMedia(faqData?.faqHeaderImage, null);
 
     return (
         <Layout hideMiddleHeader={true} globalSettings={globalSettings}>
@@ -44,7 +44,7 @@ export default async function FaqPage() {
                 <section 
                     className="inner-head bg-img"
                     style={{ 
-                        backgroundImage: `url(${headerImage})`, 
+                        backgroundImage: headerImage ? `url(${headerImage})` : undefined, 
                         backgroundSize: 'cover', 
                         backgroundPosition: 'center',
                         position: 'relative'

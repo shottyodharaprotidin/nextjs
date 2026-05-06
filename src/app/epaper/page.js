@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
@@ -168,15 +168,17 @@ export default function EpaperPage() {
 
   /* auto-select first zone for preview on desktop when switching pages */
   useEffect(() => {
+    const page = pages[currentPageIndex] || null;
+    const pageZones = page?.zones || [];
     const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 768;
-    if (isDesktop && zones && zones.length > 0) {
-      const firstZone = zones[0];
+    if (isDesktop && pageZones.length > 0) {
+      const firstZone = pageZones[0];
       const imgs = (firstZone.images?.data || firstZone.images || []).map(img => getStrapiMedia(img));
       setActiveZoneImages(imgs);
     } else {
       setActiveZoneImages([]);
     }
-  }, [currentPageIndex, zones]);
+  }, [currentPageIndex, pages]);
 
   /* ─── URL SYNC (page + date) ─── */
   useEffect(() => {
@@ -457,7 +459,7 @@ export default function EpaperPage() {
                       className={`epaper-grid-item ${i === currentPageIndex ? 'active' : ''}`}
                       onClick={() => { setCurrentPageIndex(i); setShowAllPages(false); }}
                     >
-                      <img src={thumbUrl} alt={locale === 'bn' ? `পাতা ${toBengaliNumber(i + 1)}` : `Page ${i + 1}`} onError={(e) => e.target.src = '/default.jpg'} />
+                      <img src={thumbUrl} alt={locale === 'bn' ? `পাতা ${toBengaliNumber(i + 1)}` : `Page ${i + 1}`} onError={(e) => { e.target.onerror = null; e.target.classList.add('img-error'); }} />
                       <div className="epaper-grid-label">
                         {locale === 'bn' ? `পাতা ${toBengaliNumber(i + 1)}` : `Page ${i + 1}`}
                       </div>
@@ -481,7 +483,7 @@ export default function EpaperPage() {
                       data-active={isActive ? 'true' : undefined}
                       onClick={() => setCurrentPageIndex(i)}
                     >
-                      <img src={thumbUrl} alt={locale === 'bn' ? `পাতা ${toBengaliNumber(i + 1)}` : `Page ${i + 1}`} onError={(e) => e.target.src = '/default.jpg'} />
+                      <img src={thumbUrl} alt={locale === 'bn' ? `পাতা ${toBengaliNumber(i + 1)}` : `Page ${i + 1}`} onError={(e) => { e.target.onerror = null; e.target.classList.add('img-error'); }} />
                       <div className={`epaper-thumb-label ${isActive ? 'active' : ''}`}>
                         {locale === 'bn' ? `পাতা ${toBengaliNumber(i + 1)}` : `Page ${i + 1}`}
                       </div>
@@ -506,7 +508,7 @@ export default function EpaperPage() {
                         src={imageUrl}
                         alt={locale === 'bn' ? `পাতা ${toBengaliNumber(currentPageIndex + 1)}` : `Page ${currentPageIndex + 1}`}
                         className="epaper-main-img"
-                        onError={(e) => e.target.src = '/default.jpg'}
+                        onError={(e) => { e.target.onerror = null; e.target.classList.add('img-error'); }}
                         draggable={false}
                       />
                       {/* Strapi clickable zones — show images on click */}
@@ -618,7 +620,7 @@ export default function EpaperPage() {
                               alt={`Selected ${imgIdx + 1}`}
                               className="epaper-highlight-img"
                               onClick={() => setActiveModalImages(activeZoneImages)}
-                              onError={(e) => e.target.src = '/default.jpg'}
+                              onError={(e) => { e.target.onerror = null; e.target.classList.add('img-error'); }}
                             />
                           </div>
                         </div>
@@ -691,7 +693,7 @@ export default function EpaperPage() {
                         className={`flex-shrink-0 border scroll-smooth ${isActive ? 'border-red1' : 'border-black'}`}
                         onClick={() => setCurrentPageIndex(i)}
                       >
-                        <img src={thumbUrl} alt={`page ${i + 1}`} style={{ width: '100px', height: 'auto' }} onError={(e) => e.target.src = '/default.jpg'} />
+                        <img src={thumbUrl} alt={`page ${i + 1}`} style={{ width: '100px', height: 'auto' }} onError={(e) => { e.target.onerror = null; e.target.classList.add('img-error'); }} />
                         <div className={`flex justify-center text-white text-sm ${isActive ? 'bg-red1' : 'bg-gray-900'}`}>
                           {locale === 'bn' ? `পাতা ${toBengaliNumber(i + 1)}` : `Page ${i + 1}`}
                         </div>
@@ -746,7 +748,7 @@ export default function EpaperPage() {
                         )}
                       </div>
                       <div className="modal-image-wrapper">
-                        <img src={imgUrl} alt={`Article ${idx + 1}`} onError={(e) => e.target.src = '/default.jpg'} />
+                        <img src={imgUrl} alt={`Article ${idx + 1}`} onError={(e) => { e.target.onerror = null; e.target.classList.add('img-error'); }} />
                       </div>
                     </div>
                   </div>

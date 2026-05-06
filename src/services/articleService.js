@@ -1,4 +1,4 @@
-
+﻿
 import { fetchAPI, getStrapiLocale } from '@/lib/strapi';
 
 export async function getArticles(params = {}, locale = 'bn') {
@@ -90,6 +90,13 @@ export async function getArticleByDocumentIdPreview(documentId, locale) {
 export async function getLatestArticles(page = 1, limit = 5, locale = 'bn', options = {}) {
   const strapiLocale = getStrapiLocale(locale);
   const queryParams = new URLSearchParams({
+    'fields[0]': 'title',
+    'fields[1]': 'slug',
+    'fields[2]': 'excerpt',
+    'fields[3]': 'publishedAt',
+    'fields[4]': 'createdAt',
+    'fields[5]': 'videoUrl',
+    'fields[6]': 'isRecentReview',
     'populate[0]': 'cover',
     'populate[1]': 'author',
     'populate[2]': 'category',
@@ -116,12 +123,20 @@ export async function getRelatedArticles(categorySlug, currentArticleId, limit =
 }
 
 // Helper: create a section query function that filters by a boolean flag
+// 'fields' limits which scalar fields Strapi returns — omits heavy 'content' field on listing pages
 function createSectionFetcher(flagName, defaultLimit = 10) {
   return async function(limit = defaultLimit, locale = 'bn') {
     const strapiLocale = getStrapiLocale(locale);
     try {
       const queryParams = new URLSearchParams({
         [`filters[${flagName}][$eq]`]: 'true',
+        'fields[0]': 'title',
+        'fields[1]': 'slug',
+        'fields[2]': 'excerpt',
+        'fields[3]': 'publishedAt',
+        'fields[4]': 'createdAt',
+        'fields[5]': 'videoUrl',
+        'fields[6]': 'isRecentReview',
         'populate[0]': 'cover',
         'populate[1]': 'author',
         'populate[2]': 'category',
@@ -277,7 +292,7 @@ export async function incrementViewCount(articleId, currentViews) {
       }),
     });
   } catch (error) {
-    console.error('Error incrementing view count:', error);
+    console.warn('Error incrementing view count:', error);
     return null;
   }
 }

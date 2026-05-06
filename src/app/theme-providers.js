@@ -13,18 +13,18 @@ export const useTheme = () => useContext(ThemeContext)
 const ALLOWED_THEMES = ['light', 'skin-dark']
 
 const ThemeProvider = ({ children }) => {
+  const getInitialTheme = () => {
+    if (typeof window === 'undefined') return 'skin-dark'
+    const stored = window.localStorage.getItem('theme')
+    return ALLOWED_THEMES.includes(stored) ? stored : 'skin-dark'
+  }
+
   const [theme, setThemeState] = useState('skin-dark')
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
-
-    const storedTheme = window.localStorage.getItem('theme')
-    const initialTheme = ALLOWED_THEMES.includes(storedTheme)
-      ? storedTheme
-      : (document.documentElement.getAttribute('data-theme') || 'skin-dark')
-
-    document.documentElement.setAttribute('data-theme', initialTheme)
-    setThemeState(initialTheme)
+    // Only sync state — the inline script already set data-theme before paint
+    const resolved = getInitialTheme()
+    setThemeState(resolved)
   }, [])
 
   const setTheme = (nextTheme) => {
@@ -34,6 +34,8 @@ const ThemeProvider = ({ children }) => {
     if (typeof window !== 'undefined') {
       document.documentElement.setAttribute('data-theme', resolvedTheme)
       window.localStorage.setItem('theme', resolvedTheme)
+      // Also persist in cookie so server can render correct theme without flash
+      document.cookie = `theme=${resolvedTheme};path=/;max-age=31536000;SameSite=Lax`
     }
   }
 

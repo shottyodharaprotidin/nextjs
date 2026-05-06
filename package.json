@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
+    "local:free-port": "node ./scripts/free-port.js 3000",
+    "local:dev": "npm run local:free-port && next dev --webpack -p 3000",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "next lint"
@@ -23,7 +25,7 @@
     "bootstrap": "^5.3.2",
     "html-react-parser": "^5.2.17",
     "jquery": "^3.7.1",
-    "next": "16.2.1",
+    "next": "^16.2.4",
     "next-themes": "^0.4.6",
     "qs": "^6.15.0",
     "react": "18.2.0",
@@ -44,5 +46,8 @@
   "overrides": {
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.0"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.5.0"
   }
 }

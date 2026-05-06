@@ -1,4 +1,4 @@
-import { fetchAPI, getStrapiLocale } from '@/lib/strapi';
+﻿import { fetchAPI, getStrapiLocale } from '@/lib/strapi';
 
 export async function submitContact(data) {
   // User explicitly requested to not save form submissions to Strapi anymore.
@@ -12,7 +12,7 @@ export async function getContactInfo(locale = 'bn') {
     const data = await fetchAPI(`/contact?populate=*&locale=${currentLocale}`);
     return data;
   } catch (error) {
-    console.error('Error fetching contact API:', error);
+    console.warn('Error fetching contact API:', error);
     return null;
   }
 }

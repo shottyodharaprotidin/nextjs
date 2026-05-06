@@ -1,231 +1,52 @@
+"use client";
 
-"use client"
-import dynamic from "next/dynamic";
-import "owl.carousel/dist/assets/owl.carousel.css";
-import "owl.carousel/dist/assets/owl.theme.default.css";
-import 'animate.css/animate.css'
 import Link from "next/link";
+import ImageWithFallback from "@/components/ui/ImageWithFallback";
+import { getStrapiMedia } from "@/lib/strapi";
 
-if (typeof window !== "undefined") {
-    window.$ = window.jQuery = typeof window !== "undefined" && require("jquery");
-}
-// This is for Next.js. On Rect JS remove this line
-const OwlCarousel = dynamic(() => import("react-owl-carousel"), {
-    ssr: false,
-});
-
-const RelatedArticles = () => {
-    const optionThree = {
-        items: 1,
-        loop: true,
-        dots: false,
-        animateOut: 'fadeOut',
-        animateIn: 'fadeIn',
-        nav: true,
-        navText: [
-            "<i class='ti ti-angle-left'></i>",
-            "<i class='ti ti-angle-right'></i>"
-        ]
-
-    }
+const RelatedArticles = ({ items = [], isLoading = false }) => {
+  if (isLoading) {
     return (
-        <OwlCarousel className="post-slider owl-theme" {...optionThree}>
-            {/* item one */}
-            <div className="item">
-                <div className="news-grid-2">
-                    <div className="row row-margin">
-                        <div className="col-xs-6 col-sm-4 col-md-4 col-padding">
-                            <div className="grid-item">
-                                <div className="grid-item-img">
-                                    <Link href="#">
-                                        <img
-                                            src="/default.jpg"
-                                            className="img-fluid"
-                                            alt=""
-                                        />
-                                        <div className="link-icon">
-                                            <i className="fa fa-play" />
-                                        </div>
-                                    </Link>
-                                </div>
-                                <h5>
-                                    <Link href="#" className="title">
-                                        Lorem Ipsum is simply dummy text of the
-                                        printing.
-                                    </Link>
-                                </h5>
-                                <ul className="authar-info d-flex flex-wrap">
-                                    <li>May 15, 2016</li>
-                                    <li className="hidden-sm">
-                                        <Link href="#" className="link">
-                                            15 likes
-                                        </Link>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div className="col-xs-6 col-sm-4 col-md-4 col-padding">
-                            <div className="grid-item">
-                                <div className="grid-item-img">
-                                    <Link href="#">
-                                        <img
-                                            src="/default.jpg"
-                                            className="img-fluid"
-                                            alt=""
-                                        />
-                                        <div className="link-icon">
-                                            <i className="fa fa-camera" />
-                                        </div>
-                                    </Link>
-                                </div>
-                                <h5>
-                                    <Link href="#" className="title">
-                                        It is a long established fact that a reader will
-                                        be distracted by
-                                    </Link>
-                                </h5>
-                                <ul className="authar-info d-flex flex-wrap">
-                                    <li>May 15, 2016</li>
-                                    <li className="hidden-sm">
-                                        <Link href="#" className="link">
-                                            15 likes
-                                        </Link>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div className="col-sm-4 col-md-4 col-padding">
-                            <div className="grid-item">
-                                <div className="grid-item-img">
-                                    <Link href="#">
-                                        <img
-                                            src="/default.jpg"
-                                            className="img-fluid"
-                                            alt=""
-                                        />
-                                        <div className="link-icon">
-                                            <i className="fa fa-camera" />
-                                        </div>
-                                    </Link>
-                                </div>
-                                <h5>
-                                    <Link href="#" className="title">
-                                        There are many variations of passages of Lorem
-                                        Ipsum.
-                                    </Link>
-                                </h5>
-                                <ul className="authar-info d-flex flex-wrap">
-                                    <li>May 15, 2016</li>
-                                    <li className="hidden-sm">
-                                        <Link href="#" className="link">
-                                            15 likes
-                                        </Link>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+      <div className="post-slider owl-theme enterprise-skeleton-wrap">
+        <div className="row row-margin">
+          {[1, 2, 3].map((item) => (
+            <div className="col-xs-6 col-sm-4 col-md-4 col-padding" key={item}>
+              <div className="enterprise-skeleton-image" />
+              <div className="enterprise-skeleton-line enterprise-skeleton-line-sm" />
             </div>
-            {/* item two */}
-            <div className="item">
-                <div className="news-grid-2">
-                    <div className="row row-margin">
-                        <div className="col-xs-6 col-sm-4 col-md-4 col-padding">
-                            <div className="grid-item">
-                                <div className="grid-item-img">
-                                    <Link href="#">
-                                        <img
-                                            src="/default.jpg"
-                                            className="img-fluid"
-                                            alt=""
-                                        />
-                                        <div className="link-icon">
-                                            <i className="fa fa-play" />
-                                        </div>
-                                    </Link>
-                                </div>
-                                <h5>
-                                    <Link href="#" className="title">
-                                        Lorem Ipsum is simply dummy text of the
-                                        printing.
-                                    </Link>
-                                </h5>
-                                <ul className="authar-info d-flex flex-wrap">
-                                    <li>May 15, 2016</li>
-                                    <li className="hidden-sm">
-                                        <Link href="#" className="link">
-                                            15 likes
-                                        </Link>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div className="col-xs-6 col-sm-4 col-md-4 col-padding">
-                            <div className="grid-item">
-                                <div className="grid-item-img">
-                                    <Link href="#">
-                                        <img
-                                            src="/default.jpg"
-                                            className="img-fluid"
-                                            alt=""
-                                        />
-                                        <div className="link-icon">
-                                            <i className="fa fa-camera" />
-                                        </div>
-                                    </Link>
-                                </div>
-                                <h5>
-                                    <Link href="#" className="title">
-                                        It is a long established fact that a reader will
-                                        be distracted by
-                                    </Link>
-                                </h5>
-                                <ul className="authar-info d-flex flex-wrap">
-                                    <li>May 15, 2016</li>
-                                    <li className="hidden-sm">
-                                        <Link href="#" className="link">
-                                            15 likes
-                                        </Link>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div className="col-sm-4 col-md-4 col-padding">
-                            <div className="grid-item">
-                                <div className="grid-item-img">
-                                    <Link href="#">
-                                        <img
-                                            src="/default.jpg"
-                                            className="img-fluid"
-                                            alt=""
-                                        />
-                                        <div className="link-icon">
-                                            <i className="fa fa-camera" />
-                                        </div>
-                                    </Link>
-                                </div>
-                                <h5>
-                                    <Link href="#" className="title">
-                                        There are many variations of passages of Lorem
-                                        Ipsum.
-                                    </Link>
-                                </h5>
-                                <ul className="authar-info d-flex flex-wrap">
-                                    <li>May 15, 2016</li>
-                                    <li className="hidden-sm">
-                                        <Link href="#" className="link">
-                                            15 likes
-                                        </Link>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </OwlCarousel>
+          ))}
+        </div>
+      </div>
     );
+  }
+
+  if (!items.length) return null;
+
+  return (
+    <div className="post-slider owl-theme">
+      <div className="row row-margin">
+        {items.slice(0, 6).map((item) => {
+          const data = item.attributes || item;
+          return (
+            <div className="col-xs-6 col-sm-4 col-md-4 col-padding" key={item.id || data.documentId || data.slug}>
+              <div className="grid-item">
+                <div className="grid-item-img">
+                  <Link href={data.slug ? `/article/${data.slug}` : "#"}>
+                    <ImageWithFallback src={getStrapiMedia(data.cover, null, ['small', 'medium'])} className="img-fluid" alt={data.title || "Article"} sizes="(max-width: 767px) 50vw, (max-width: 1199px) 33vw, 240px" />
+                  </Link>
+                </div>
+                <h5>
+                  <Link href={data.slug ? `/article/${data.slug}` : "#"} className="title">
+                    {data.title}
+                  </Link>
+                </h5>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 };
 
 export default RelatedArticles;

@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { getStrapiMedia } from "@/lib/strapi";
 import { useLanguage } from '@/lib/LanguageContext';
@@ -238,7 +238,7 @@ const YoutubeVideo = ({ data = [], isLoading = false }) => {
                       src={video.thumbnailUrl}
                       className="thumb"
                       alt={`Thumbnail ${index + 1}`}
-                      onError={(e) => e.target.src = '/default.jpg'}
+                      onError={(e) => { e.target.onerror = null; e.target.classList.add('img-error'); }}
                     />
                   </li>
                 ))}

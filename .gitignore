@@ -26,10 +26,17 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
+.env
+.env.*
 .env*.local
+!.env.example
 
 # vercel
 .vercel
+
+# docker
+Dockerfile
+docker-compose*.yml
 
 # typescript
 *.tsbuildinfo
