@@ -1390,8 +1390,15 @@ article:hover figure a:before,
     }
 
     .navbar-expand-lg .navbar-collapse {
-        overflow: visible;
+        flex: 1 1 0%;         /* fill all space left of right icons */
+        overflow-x: clip;     /* clip nav items that exceed this width; dropdown menus (y-axis) still show */
+        overflow-y: visible;
         min-width: 0;
+    }
+
+    /* Right icons: never shrink */
+    .custom-navbar .d-none.d-lg-flex {
+        flex-shrink: 0;
     }
 
 }

@@ -111,7 +111,7 @@ const SearchGridContent = () => {
     return (
         <Layout hideMiddleHeader={true} globalSettings={globalSettings}>
             {/* START PAGE TITLE */}
-            <div className="page-title py-4 bg-light">
+            <div className="page-title article-page-title">
                 <div className="container">
                     <div className="align-items-center row">
                         <div className="col">

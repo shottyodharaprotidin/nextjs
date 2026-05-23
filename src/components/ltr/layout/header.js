@@ -346,7 +346,19 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
             
             navEl.style.fontSize = baseFontSize + 'px';
             let fontSize = baseFontSize;
-            while (navEl.scrollWidth > maxWidth && fontSize > minFontSize) {
+
+            // With flex:1 1 0% on .navbar-collapse, the nav ul fills the collapse
+            // exactly, so scrollWidth == clientWidth always. Temporarily force
+            // min-width: max-content to get the true intrinsic content width.
+            const getIntrinsicWidth = () => {
+                const saved = navEl.style.minWidth;
+                navEl.style.minWidth = 'max-content';
+                const w = navEl.scrollWidth;
+                navEl.style.minWidth = saved;
+                return w;
+            };
+
+            while (getIntrinsicWidth() > maxWidth && fontSize > minFontSize) {
                 fontSize -= 0.5;
                 navEl.style.fontSize = fontSize + 'px';
             }
@@ -360,11 +372,14 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
             ro.observe(containerRef);
         }
 
-        // Also run on initial render
+        // Run at 200ms for initial sizing, and again at 1000ms to catch
+        // ThemeChanger which loads asynchronously and affects icon width measurement.
         const timer = setTimeout(fitNav, 200);
+        const timer2 = setTimeout(fitNav, 1000);
         
         return () => {
             clearTimeout(timer);
+            clearTimeout(timer2);
             if (ro) ro.disconnect();
         };
     }, [menuItems]);
