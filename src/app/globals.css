@@ -2410,6 +2410,21 @@ figure img {
     transform: translate(-50%, 0%);
     left: 50%;
     line-height: 1;
+    text-align: center;
+    z-index: 2; /* must stay above .owl-item.active (z-index:1) */
+}
+
+/* Slide stacking — active on top during opacity transition */
+#owl-slider .owl-item { z-index: 0; }
+#owl-slider .owl-item.active { z-index: 1; }
+
+#owl-slider.owl-theme .owl-dots .owl-dot {
+    display: inline-block;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    outline: none;
 }
 
 #owl-slider.owl-theme .owl-dots .owl-dot span {
