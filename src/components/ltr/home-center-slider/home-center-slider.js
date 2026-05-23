@@ -100,7 +100,6 @@ const HomeCenterSlider = ({ data = [], isLoading = false }) => {
                 opacity: isActive ? 1 : 0,
                 transition: 'opacity 0.6s ease',
                 pointerEvents: isActive ? 'auto' : 'none',
-                zIndex: isActive ? 1 : 0,
               }}
               aria-hidden={!isActive}
             >
