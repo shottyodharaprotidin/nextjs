@@ -59,7 +59,7 @@ function getAttr(article) {
 
 function ArticleCard({ article, categoryName, locale }) {
     const a = getAttr(article);
-    const coverUrl = getStrapiMedia(a.cover, null, ['medium', 'small']);
+    const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
     const slug = a.slug || article?.id || '#';
     const title = a.title || '';
     const date = formatDate(a.publishedAt || a.createdAt, locale);
@@ -78,7 +78,6 @@ function ArticleCard({ article, categoryName, locale }) {
                         width={345}
                         alt={title}
                         className="img-fluid"
-                        sizes="(max-width: 1199px) 100vw, 345px"
                     />
                 </Link>
                 <span className="post-category">{catName}</span>
@@ -96,7 +95,7 @@ function ArticleCard({ article, categoryName, locale }) {
 
 function SliderItem({ article, categoryName, locale }) {
     const a = getAttr(article);
-    const coverUrl = getStrapiMedia(a.cover, null, ['large', 'medium']);
+    const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
     const slug = a.slug || article?.id || '#';
     const title = a.title || '';
     const date = formatDate(a.publishedAt || a.createdAt, locale);
@@ -110,11 +109,11 @@ function SliderItem({ article, categoryName, locale }) {
         <div className="item">
             <div className="slider-post post-height-1">
                 <Link href={`/article/${slug}`} className="news-image">
-                    <ImageWithFallback
+                    <img
                         src={coverUrl}
                         alt={title}
                         className="img-fluid"
-                        sizes="(max-width: 1199px) 100vw, 50vw"
+                        onError={(e) => { e.target.src = '/default.jpg'; e.target.onerror = null; }}
                     />
                 </Link>
                 <div className="post-text">
@@ -133,7 +132,7 @@ function SliderItem({ article, categoryName, locale }) {
 
 function GridItem({ article, categoryName, locale }) {
     const a = getAttr(article);
-    const coverUrl = getStrapiMedia(a.cover, null, ['small', 'medium']);
+    const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
     const slug = a.slug || article?.id || '#';
     const title = a.title || '';
     const date = formatDate(a.publishedAt || a.createdAt, locale);
@@ -146,11 +145,11 @@ function GridItem({ article, categoryName, locale }) {
         <div className="col-6 col-sm-6 thm-padding">
             <div className="slider-post post-height-2">
                 <Link href={`/article/${slug}`} className="news-image">
-                    <ImageWithFallback
+                    <img
                         src={coverUrl}
                         alt={title}
                         className="img-fluid"
-                        sizes="(max-width: 767px) 50vw, 240px"
+                        onError={(e) => { e.target.src = '/default.jpg'; e.target.onerror = null; }}
                     />
                 </Link>
                 <div className="post-text">
@@ -492,16 +491,18 @@ const CategoryPage = ({ initialData = null, slug = '', page = 1 }) => {
                                     </div>
                                 </div>
                                 {/* ADVERTISEMENT */}
-                                <div className="add-inner">
-                                    <ImageWithFallback
-                                        src={getStrapiMedia(featuredImage, null)}
-                                        className="img-fluid"
-                                        alt={categoryName}
-                                        width={300}
-                                        height={250}
-                                        style={{ width: '100%', height: 'auto' }}
-                                    />
-                                </div>
+                                {(featuredImage?.url || featuredImage?.data?.attributes?.url) && (
+                                    <div className="add-inner">
+                                        <ImageWithFallback
+                                            src={getStrapiMedia(featuredImage)}
+                                            className="img-fluid"
+                                            alt={categoryName}
+                                            width={300}
+                                            height={250}
+                                            style={{ width: '100%', height: 'auto' }}
+                                        />
+                                    </div>
+                                )}
                                 {/* NAV TABS */}
                                 <div className={`tabs-wrapper ${locale === 'bn' ? 'tabs-wrapper-bn' : 'tabs-wrapper-en'}`}>
                                     <ul className="nav nav-tabs" id="myTab" role="tablist">

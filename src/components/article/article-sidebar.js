@@ -148,14 +148,14 @@ const ArticleSidebar = ({ mostViewed, popularNews, globalSettings: rawGlobalSett
   return (
     <StickyBox offsetTop={100} offsetBottom={20} className="article-sidebar-sticky">
       {/* START ADVERTISEMENT */}
-      {getStrapiMedia(adsData?.articleBanner, null) && (
+      {(adsData?.articleBanner?.url || adsData?.articleBanner?.data?.attributes?.url) && (
         <div className="add-inner">
           <Link href={adsData?.articleBannerLink || '#'} target="_blank">
-              <img
-              src={getStrapiMedia(adsData?.articleBanner, null)}
+            <img
+              src={getStrapiMedia(adsData?.articleBanner)}
               className="img-fluid"
               alt="Sidebar Advertisement"
-              />
+            />
           </Link>
         </div>
       )}

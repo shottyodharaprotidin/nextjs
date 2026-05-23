@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { getCommentsByArticle, createComment } from '@/services/commentService';
 import Link from 'next/link';
 import { useTranslations } from '@/lib/translations';
@@ -22,6 +22,41 @@ const ArticleComments = ({ articleSlug, articleDocumentId, locale = 'bn' }) => {
   });
   const [replyTo, setReplyTo] = useState(null);
   const [submitStatus, setSubmitStatus] = useState({ type: '', message: '' });
+
+  const turnstileRef = useRef(null);
+  const [turnstileToken, setTurnstileToken] = useState(null);
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
+  // Load Cloudflare Turnstile script once
+  useEffect(() => {
+    if (!turnstileSiteKey) return;
+    if (document.getElementById('cf-turnstile-script')) return;
+    const script = document.createElement('script');
+    script.id = 'cf-turnstile-script';
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    script.async = true;
+    script.defer = true;
+    document.head.appendChild(script);
+  }, [turnstileSiteKey]);
+
+  // Render widget after script loads
+  useEffect(() => {
+    if (!turnstileSiteKey || !turnstileRef.current) return;
+    const interval = setInterval(() => {
+      if (window.turnstile && turnstileRef.current) {
+        clearInterval(interval);
+        window.turnstile.render(turnstileRef.current, {
+          sitekey: turnstileSiteKey,
+          callback: (token) => setTurnstileToken(token),
+          'expired-callback': () => setTurnstileToken(null),
+          'error-callback': () => setTurnstileToken(null),
+          theme: 'auto',
+          size: 'normal',
+        });
+      }
+    }, 200);
+    return () => clearInterval(interval);
+  }, [turnstileSiteKey, loading]);
 
   useEffect(() => {
     fetchComments();
@@ -63,6 +98,17 @@ const ArticleComments = ({ articleSlug, articleDocumentId, locale = 'bn' }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitStatus({ type: '', message: '' });
+
+    if (turnstileSiteKey && !turnstileToken) {
+      setSubmitStatus({
+        type: 'error',
+        message: locale === 'bn'
+          ? 'যাচাইকরণ সম্পন্ন করে আবার চেষ্টা করুন।'
+          : 'Please complete the verification and try again.',
+      });
+      return;
+    }
+
     setSubmitting(true);
     try {
       await createComment(
@@ -71,11 +117,16 @@ const ArticleComments = ({ articleSlug, articleDocumentId, locale = 'bn' }) => {
         formData.email,
         formData.message,
         replyTo ? replyTo.id : null,
-        locale
+        locale,
+        turnstileToken,
       );
 
       setFormData({ name: '', email: '', message: '' });
       setReplyTo(null);
+      setTurnstileToken(null);
+      if (turnstileSiteKey && window.turnstile && turnstileRef.current) {
+        window.turnstile.reset(turnstileRef.current);
+      }
       await fetchComments();
       setSubmitStatus({
         type: 'success',
@@ -96,6 +147,11 @@ const ArticleComments = ({ articleSlug, articleDocumentId, locale = 'bn' }) => {
           type: 'error',
           message: getText('commentFailed', 'Failed to submit comment. Please try again.'),
         });
+      }
+      // Reset widget on error so user can retry
+      if (turnstileSiteKey && window.turnstile && turnstileRef.current) {
+        window.turnstile.reset(turnstileRef.current);
+        setTurnstileToken(null);
       }
     } finally {
       setSubmitting(false);
@@ -343,7 +399,12 @@ const ArticleComments = ({ articleSlug, articleDocumentId, locale = 'bn' }) => {
             required
           />
         </div>
-        <button type="submit" className="btn btn-news" disabled={submitting}>
+        {turnstileSiteKey && (
+          <div className="mb-3">
+            <div ref={turnstileRef}></div>
+          </div>
+        )}
+        <button type="submit" className="btn btn-news" disabled={submitting || (turnstileSiteKey && !turnstileToken)}>
           {submitting ? t('submit') + '...' : t('submit')}
         </button>
         {submitStatus.message && (

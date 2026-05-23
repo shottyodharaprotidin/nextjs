@@ -3,65 +3,51 @@ const nextConfig = {
   reactStrictMode: false,
   output: 'standalone',
   poweredByHeader: false,
-  compress: true,
   serverExternalPackages: ['bangla-date-converter'],
-
-  // ── Image optimisation ────────────────────────────────────────────────────
   images: {
-    dangerouslyAllowLocalIP: true,
     remotePatterns: [
-      { protocol: 'https', hostname: 'app.shottyodharaprotidin.com', pathname: '/**' },
-      { protocol: 'https', hostname: 'shottyodharaprotidin.com', pathname: '/**' },
-      { protocol: 'http', hostname: 'localhost', port: '1337', pathname: '/**' },
+      { protocol: 'https', hostname: 'app.shottyodharaprotidin.com' },
+      { protocol: 'https', hostname: 'shottyodharaprotidin.com' },
     ],
     formats: ['image/avif', 'image/webp'],
-    minimumCacheTTL: 86400,          // 24 h — images don't change often
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
-    imageSizes: [64, 128, 256, 384, 512],
+    minimumCacheTTL: 3600,
   },
 
-  // ── Aggressive HTTP caching for static assets ─────────────────────────────
   async headers() {
+    // Compile the CSP from inventoried third-party origins.
+    // 'unsafe-inline' + 'unsafe-eval' are required for Next.js 14 App Router
+    // (inline RSC payload scripts, hydration). Remove them once a nonce-based
+    // CSP middleware is implemented.
+    const csp = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://www.youtube.com",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https://app.shottyodharaprotidin.com https://shottyodharaprotidin.com https://i.ytimg.com",
+      "font-src 'self' data:",
+      "connect-src 'self' https://app.shottyodharaprotidin.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org https://ipapi.co https://ipwho.is",
+      "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://challenges.cloudflare.com",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join('; ');
+
     return [
       {
-        source: '/_next/static/(.*)',
+        source: '/(.*)',
         headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
-      },
-      {
-        source: '/_next/image(.*)',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
-        ],
-      },
-      {
-        source: '/assets/(.*)',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' },
-        ],
-      },
-      {
-        // API proxy — short cache, allow stale-while-revalidate
-        source: '/api/(.*)',
-        headers: [
-          { key: 'Cache-Control', value: 'public, s-maxage=60, stale-while-revalidate=300' },
+          { key: 'Content-Security-Policy',   value: csp },
+          { key: 'X-Content-Type-Options',    value: 'nosniff' },
+          { key: 'X-Frame-Options',           value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy',           value: 'strict-origin-when-cross-origin' },
+          { key: 'X-DNS-Prefetch-Control',    value: 'on' },
+          { key: 'Permissions-Policy',        value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
         ],
       },
     ];
   },
-
-  // ── Webpack: keep jQuery working but tree-shake everything else ───────────
-  webpack(config, { isServer }) {
-    if (!isServer) {
-      // Make jQuery available globally (required by owl-carousel)
-      const webpack = require('webpack');
-      config.plugins.push(
-        new webpack.ProvidePlugin({ $: 'jquery', jQuery: 'jquery' })
-      );
-    }
-    return config;
-  },
 };
+
+  
 
 module.exports = nextConfig;

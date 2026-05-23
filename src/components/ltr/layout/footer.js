@@ -10,6 +10,12 @@ import { subscribeNewsletter } from '@/services/newsletterService';
 import { getStrapiMedia, formatDate, toBengaliNumber, getStrapiLocale } from '@/lib/strapi';
 import { useLanguage } from '@/lib/LanguageContext';
 
+// Strip all tags except a safe inline subset from CMS HTML strings.
+function sanitizeCmsHtml(html) {
+  if (!html || typeof html !== 'string') return '';
+  return html.replace(/<(?!\/?(?:a|b|i|em|strong|br|span)\b)[^>]*>/gi, '');
+}
+
 const dictionary = {
   en: {
     description: "Satyadhara Pratidin - Always in search of truth. We are committed to serving neutral and objective news.",
@@ -174,6 +180,24 @@ const Footer = ({ hideMiddleHeader = false }) => {
   }, [turnstileSiteKey, loading]);
 
   useEffect(() => {
+    // Show cached footer data immediately while fresh data loads
+    const CACHE_KEY = `footerData:${locale}`;
+    const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+    try {
+      const cached = window.localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const { data, ts } = JSON.parse(cached);
+        if (Date.now() - ts < CACHE_TTL && data) {
+          setRecentPosts(data.recentPosts || []);
+          setHotTopics(data.hotTopics || []);
+          setFooterMenuItems(data.footerMenuItems || []);
+          setFooterData(data.footerData || null);
+          setGlobalSettings(data.globalSettings || null);
+          setLoading(false);
+        }
+      }
+    } catch {}
+
     const fetchData = async () => {
       try {
         const strapiLocale = getStrapiLocale(locale);
@@ -206,16 +230,30 @@ const Footer = ({ hideMiddleHeader = false }) => {
           ? globalResult.value
           : { data: null };
 
-        setRecentPosts(recentPostsData);
-        setHotTopics(tagRes?.data || []);
-
         const footerItems = footerMenuRes?.data || [];
         const footerAttrs = footerMenuRes?.attributes || {};
+        const globalRaw = globalRes?.data || globalRes || null;
+        const globalAttrs = globalRaw?.attributes || globalRaw;
+
+        setRecentPosts(recentPostsData);
+        setHotTopics(tagRes?.data || []);
         setFooterMenuItems(footerItems);
         setFooterData(footerAttrs);
+        setGlobalSettings(globalAttrs);
 
-        const globalRaw = globalRes?.data || globalRes || null;
-        setGlobalSettings(globalRaw?.attributes || globalRaw);
+        // Save to localStorage cache
+        try {
+          window.localStorage.setItem(CACHE_KEY, JSON.stringify({
+            ts: Date.now(),
+            data: {
+              recentPosts: recentPostsData,
+              hotTopics: tagRes?.data || [],
+              footerMenuItems: footerItems,
+              footerData: footerAttrs,
+              globalSettings: globalAttrs,
+            }
+          }));
+        } catch {}
       } finally {
         setLoading(false);
       }
@@ -225,38 +263,6 @@ const Footer = ({ hideMiddleHeader = false }) => {
   }, [locale]);
 
   const footerAttrs = footerData?.attributes || footerData || {};
-  const footerLogo = getStrapiMedia(footerAttrs?.logo, null);
-  const footerDescription = (footerAttrs?.description || '').trim();
-  const footerCopyright = (footerAttrs?.copyrightText || '').trim();
-  const newsletterTextRaw = (footerAttrs?.newsletterText || '').trim();
-  const newsletterPlaceholderText = (footerAttrs?.newsletterPlaceholder || '').trim();
-  const newsletterButtonText = (footerAttrs?.newsletterButtonText || '').trim();
-  const socialFallbackLabels = {
-    fb: footerAttrs?.socialFacebookLabel || t.socialLinks.fb,
-    tw: footerAttrs?.socialTwitterLabel || t.socialLinks.tw,
-    yt: footerAttrs?.socialYoutubeLabel || t.socialLinks.yt,
-    ig: footerAttrs?.socialInstagramLabel || t.socialLinks.ig,
-  };
-  const editorialRows = [
-    footerAttrs?.editorialOffice,
-    footerAttrs?.editorialAddress1,
-    footerAttrs?.editorialAddress2,
-    footerAttrs?.editorialPhone,
-    footerAttrs?.editorialEmail,
-    footerAttrs?.editorialEditor,
-    footerAttrs?.editorialPublisher,
-  ].filter((value) => !!String(value || '').trim());
-
-  const socialLinks = (footerAttrs?.socialLinks && footerAttrs.socialLinks.length > 0)
-    ? footerAttrs.socialLinks
-        .filter((link) => !!String(link?.url || '').trim() && String(link?.url || '').trim() !== '#')
-        .map((link) => ({ title: link.title, url: link.url }))
-    : [
-        { title: socialFallbackLabels.fb, url: globalSettings?.socialFacebookUrl },
-        { title: socialFallbackLabels.tw, url: globalSettings?.socialTwitterUrl },
-        { title: socialFallbackLabels.yt, url: globalSettings?.socialYoutubeUrl },
-        { title: socialFallbackLabels.ig, url: globalSettings?.socialInstagramUrl },
-      ].filter((link) => !!String(link?.url || '').trim() && String(link?.url || '').trim() !== '#');
   
   // Determine which categories to use
   const footerCategories = footerAttrs?.footerCategoryLinks || [];
@@ -281,6 +287,14 @@ const Footer = ({ hideMiddleHeader = false }) => {
     error: footerAttrs?.newsletterErrorText || t.newsletter.error,
   };
   const newsletterPrivacyLabel = footerAttrs?.newsletterPrivacyLabel || t.subscribe.privacy;
+  const newsletterFallbackPrefix = footerAttrs?.newsletterTextPrefix || t.subscribe.text;
+  const newsletterFallbackSuffix = footerAttrs?.newsletterTextSuffix || t.subscribe.agree;
+  const socialFallbackLabels = {
+    fb: footerAttrs?.socialFacebookLabel || t.socialLinks.fb,
+    tw: footerAttrs?.socialTwitterLabel || t.socialLinks.tw,
+    yt: footerAttrs?.socialYoutubeLabel || t.socialLinks.yt,
+    ig: footerAttrs?.socialInstagramLabel || t.socialLinks.ig,
+  };
 
   return (
     <>
@@ -299,27 +313,16 @@ const Footer = ({ hideMiddleHeader = false }) => {
         <div className="container position-relative z-1">
           <div className="g-3 row">
             <div className="col-md-3">
-              {loading ? (
-                <div className="enterprise-skeleton-image" style={{ maxWidth: '280px', height: '120px' }} />
-              ) : (
-                <img
-                  src={footerLogo || "/assets/images/logo-white.png"}
-                  alt="footer logo"
-                  className="img-fluid"
-                  style={{ maxWidth: '240px', width: '100%', height: 'auto' }}
-                  onError={(e) => { e.target.onerror = null; e.target.classList.add('img-error'); }}
-                />
-              )}
+              <img
+                src={getStrapiMedia(footerAttrs?.logo, "/assets/images/logo-white.png")}
+                alt="footer logo"
+                className="img-fluid"
+              />
             </div>
             <div className="col-md-5">
-              {loading ? (
-                <div className="enterprise-skeleton-wrap">
-                  <span className="enterprise-skeleton-line enterprise-skeleton-line-lg" />
-                  <span className="enterprise-skeleton-line" />
-                </div>
-              ) : footerDescription ? (
-                <p className="text-white mb-0 footer-description">{footerDescription}</p>
-              ) : null}
+              <p className="text-white mb-0 footer-description">
+                {footerAttrs?.description || t.description}
+              </p>
             </div>
             <div className="col-md-4">
               {/* Newsletter Form */}
@@ -357,7 +360,7 @@ const Footer = ({ hideMiddleHeader = false }) => {
                     <input
                       type="email"
                       className="form-control"
-                      placeholder={newsletterPlaceholderText || t.subscribe.placeholder}
+                      placeholder={footerAttrs?.newsletterPlaceholder || t.subscribe.placeholder}
                       value={newsletterEmail}
                       onChange={(e) => setNewsletterEmail(e.target.value)}
                       required
@@ -365,7 +368,7 @@ const Footer = ({ hideMiddleHeader = false }) => {
                   </div>
                   <div className="col-12">
                     <button type="submit" className="btn btn-news m-0" disabled={newsletterSubmitting}>
-                      {newsletterSubmitting ? '...' : (newsletterButtonText || t.subscribe.btn)}
+                      {newsletterSubmitting ? '...' : (footerAttrs?.newsletterButtonText || t.subscribe.btn)}
                     </button>
                 </div>
                 {turnstileSiteKey && (
@@ -373,16 +376,19 @@ const Footer = ({ hideMiddleHeader = false }) => {
                     <div ref={turnstileRef}></div>
                   </div>
                 )}
-                {newsletterTextRaw ? (
-                  <div className="form-text mt-2 text-white footer-newsletter-text">
-                    {(() => {
-                      const privacyItem = footerMenuItems.find(item => 
-                        (item.attributes?.title || item.title || '').toLowerCase().includes('privacy')
-                      );
-                      const privacyUrl = privacyItem?.attributes?.url || privacyItem?.url || '#';
-                      const placeholder = '[privacy_policy]';
-                      if (newsletterTextRaw.includes(placeholder)) {
-                        const parts = newsletterTextRaw.split(placeholder);
+                <div className="form-text mt-2 text-white footer-newsletter-text">
+                  {(() => {
+                    const text = footerAttrs?.newsletterText;
+                    // Find Privacy link from menu
+                    const privacyItem = footerMenuItems.find(item => 
+                      (item.attributes?.title || item.title || '').toLowerCase().includes('privacy')
+                    );
+                    const privacyUrl = privacyItem?.attributes?.url || privacyItem?.url || "#";
+
+                    if (text) {
+                      const placeholder = "[privacy_policy]";
+                      if (text.includes(placeholder)) {
+                        const parts = text.split(placeholder);
                         return (
                           <>
                             {parts[0]}
@@ -393,10 +399,19 @@ const Footer = ({ hideMiddleHeader = false }) => {
                           </>
                         );
                       }
-                      return <span dangerouslySetInnerHTML={{ __html: newsletterTextRaw }} />;
-                    })()}
-                  </div>
-                ) : null}
+                      return <span dangerouslySetInnerHTML={{ __html: sanitizeCmsHtml(text) }} />;
+                    }
+                    return (
+                      <>
+                        {newsletterFallbackPrefix}
+                        <Link href={privacyUrl} className="text-decoration-underline text-primary ms-1">
+                          {newsletterPrivacyLabel}
+                        </Link>
+                        {newsletterFallbackSuffix}
+                      </>
+                    );
+                  })()}
+                </div>
                 {newsletterMessage && (
                   <div className={`form-text mt-2 ${newsletterSuccess ? 'text-success' : 'text-warning'}`}>
                     {newsletterMessage}
@@ -409,86 +424,70 @@ const Footer = ({ hideMiddleHeader = false }) => {
           <div className="footer-main-grid">
             {/* START FOOTER BOX (Address) */}
             <div className="footer-box py-4 footer-address-box">
-              {loading ? (
-                <div className="enterprise-skeleton-wrap">
-                  <span className="enterprise-skeleton-line enterprise-skeleton-line-lg" />
-                  <span className="enterprise-skeleton-line" />
-                  <span className="enterprise-skeleton-line" />
-                  <span className="enterprise-skeleton-line enterprise-skeleton-line-sm" />
-                </div>
-              ) : editorialRows.length > 0 ? (
-                <>
-                  {footerAttrs?.editorialName ? <h5 className="wiget-title">{footerAttrs.editorialName}</h5> : null}
-                  <div className="text-white footer-editorial">
-                    {editorialRows.map((line, index) => (
-                      <p className="mb-0" key={`editorial-${index}`} style={String(line || '').includes('@') ? { whiteSpace: 'nowrap' } : undefined}>
-                        {line}
-                      </p>
-                    ))}
-                  </div>
-                </>
-              ) : null}
+              <h5 className="wiget-title">{footerAttrs?.editorialName || t.editorial.title}</h5>
+              <div className="text-white footer-editorial">
+                <p className="mb-0">{footerAttrs?.editorialOffice || t.editorial.office}</p>
+                <p className="mb-0">{footerAttrs?.editorialAddress1 || t.editorial.address1}</p>
+                <p className="mb-0">{footerAttrs?.editorialAddress2 || t.editorial.address2}</p>
+                <p className="mb-0">{footerAttrs?.editorialPhone || t.editorial.phone}</p>
+                <p className="mb-0" style={{ whiteSpace: 'nowrap' }}>{footerAttrs?.editorialEmail || t.editorial.email}</p>
+                <p className="mb-0">{footerAttrs?.editorialEditor || t.editorial.editor}</p>
+                <p className="mb-0">{footerAttrs?.editorialPublisher || t.editorial.publisher}</p>
+              </div>
             </div>
             {/* END OF /. FOOTER BOX (Address) */}
 
             {/* START FOOTER BOX (Social Contact - Dynamic) */}
             <div className="footer-box py-4 footer-social-box">
-               {(loading || socialLinks.length > 0) ? <h5 className="wiget-title">{footerAttrs?.socialTitle || t.social}</h5> : null}
-               {loading ? (
-                <div className="enterprise-skeleton-wrap">
-                  <span className="enterprise-skeleton-line" />
-                  <span className="enterprise-skeleton-line enterprise-skeleton-line-sm" />
-                  <span className="enterprise-skeleton-line enterprise-skeleton-line-sm" />
-                </div>
-               ) : socialLinks.length > 0 ? (
+               <h5 className="wiget-title">{footerAttrs?.socialTitle || t.social}</h5>
                 <ul className="list-unstyled m-0 menu-services">
-                  {socialLinks.map((link, i) => (
-                    <li key={i}>
-                      <a href={link.url} target="_blank" rel="noopener noreferrer">
-                        {link.title}
-                      </a>
-                    </li>
-                  ))}
+                    {footerAttrs?.socialLinks && footerAttrs.socialLinks.length > 0 ? (
+                        footerAttrs.socialLinks.map((link, i) => (
+                            <li key={i}>
+                                <a href={link.url || "#"} target="_blank" rel="noopener noreferrer">
+                                    {link.title}
+                                </a>
+                            </li>
+                        ))
+                    ) : (
+                        <>
+                        <li><a href={globalSettings?.socialFacebookUrl || "#"} target="_blank" rel="noopener noreferrer">{socialFallbackLabels.fb}</a></li>
+                        <li><a href={globalSettings?.socialTwitterUrl || "#"} target="_blank" rel="noopener noreferrer">{socialFallbackLabels.tw}</a></li>
+                        <li><a href={globalSettings?.socialYoutubeUrl || "#"} target="_blank" rel="noopener noreferrer">{socialFallbackLabels.yt}</a></li>
+                        <li><a href={globalSettings?.socialInstagramUrl || "#"} target="_blank" rel="noopener noreferrer">{socialFallbackLabels.ig}</a></li>
+                        </>
+                    )}
                 </ul>
-               ) : null}
             </div>
             {/* END OF /. FOOTER BOX (Social Contact) */}
 
             {/* START FOOTER BOX (Category) */}
             <div className="footer-box py-4 footer-hide-mobile">
-              {(loading || displayCategories.length > 0) ? <h5 className="wiget-title">{footerAttrs?.categoryTitle || t.category}</h5> : null}
-              {loading ? (
-                <div className="enterprise-skeleton-wrap">
-                  <span className="enterprise-skeleton-line" />
-                  <span className="enterprise-skeleton-line" />
-                  <span className="enterprise-skeleton-line enterprise-skeleton-line-sm" />
+              <h5 className="wiget-title">{footerAttrs?.categoryTitle || t.category}</h5>
+              <div className="row">
+                <div className="col-6">
+                  <ul className="list-unstyled m-0 menu-services">
+                    {leftCategories.map((cat, i) => (
+                      <li key={i}>
+                        <Link href={cat.url || '#'}>
+                          {cat.title || cat.attributes?.name || cat.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              ) : displayCategories.length > 0 ? (
-                <div className="row">
-                  <div className="col-6">
-                    <ul className="list-unstyled m-0 menu-services">
-                      {leftCategories.map((cat, i) => (
-                        <li key={i}>
-                          <Link href={cat.url || '#'}>
-                            {cat.title || cat.attributes?.name || cat.name}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="col-6">
-                    <ul className="list-unstyled m-0 menu-services">
-                      {rightCategories.map((cat, i) => (
-                        <li key={i}>
-                          <Link href={cat.url || '#'}>
-                            {cat.title || cat.attributes?.name || cat.name}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                <div className="col-6">
+                  <ul className="list-unstyled m-0 menu-services">
+                    {rightCategories.map((cat, i) => (
+                      <li key={i}>
+                        <Link href={cat.url || '#'}>
+                          {cat.title || cat.attributes?.name || cat.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              ) : null}
+              </div>
             </div>
             {/* END OF /. FOOTER BOX (Category) */}
 
@@ -498,20 +497,22 @@ const Footer = ({ hideMiddleHeader = false }) => {
               <div className="footer-news-grid">
                 {recentPosts.map((post, i) => {
                   const p = post.attributes || post;
-                  const img = getStrapiMedia(p.cover);
+                  const img = p.cover?.url || p.cover?.data?.attributes?.url ? getStrapiMedia(p.cover) : null;
                   const date = formatDate(p.createdAt || p.publishedAt, locale);
                   
                   return (
                     <div className="news-list-item" key={i}>
+                      {img && (
                       <div className="img-wrapper">
                         <Link href={`/article/${p.slug}`} className="thumb">
                           <img
-                            src={img || '/assets/images/blank-image.png'}
+                            src={img}
                             alt={p.title}
                             className="img-fluid"
                           />
                         </Link>
                       </div>
+                      )}
                       <div className="post-info-2">
                         <h5>
                           <Link href={`/article/${p.slug}`} className="title">
@@ -542,9 +543,7 @@ const Footer = ({ hideMiddleHeader = false }) => {
         <div className="container">
           <div className="align-items-center g-1 g-sm-3 row">
             <div className="col text-center text-sm-start">
-              {footerCopyright ? (
-                <div className="copy" dangerouslySetInnerHTML={{ __html: footerCopyright }}></div>
-              ) : null}
+              <div className="copy" dangerouslySetInnerHTML={{ __html: sanitizeCmsHtml(footerAttrs?.copyrightText || t.copyright) }}></div>
             </div>
             <div className="col-sm-auto">
               <ul className="footer-nav list-unstyled text-center mb-0">
