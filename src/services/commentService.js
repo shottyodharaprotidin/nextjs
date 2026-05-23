@@ -40,7 +40,7 @@ export async function getCommentsByArticle(articleDocumentId, locale = 'bn') {
 /**
  * Post a new comment using custom public Strapi endpoint
  */
-export async function createComment(articleDocumentId, authorName, authorEmail, content, threadOf = null, locale = 'bn') {
+export async function createComment(articleDocumentId, authorName, authorEmail, content, threadOf = null, locale = 'bn', turnstileToken = null) {
   try {
     const body = {
       author: {
@@ -53,6 +53,9 @@ export async function createComment(articleDocumentId, authorName, authorEmail, 
     };
     if (threadOf) {
       body.threadOf = threadOf;
+    }
+    if (turnstileToken) {
+      body.turnstileToken = turnstileToken;
     }
 
     return await fetchAPI(

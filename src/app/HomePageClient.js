@@ -742,15 +742,17 @@ export default function Home({ initialData = null }) {
                   </div>
                 </div>
                 {/* START ADVERTISEMENT */}
-                <div className="add-inner">
-                  <Link href={adsData?.homeTopBannerLink || '#'}>
-                    <img
-                      src={getStrapiMedia(adsData?.homeTopBanner) || "/assets/images/add728x90-1.jpg"}
-                      className="img-fluid"
-                      alt="Banner Ad"
-                    />
-                  </Link>
-                </div>
+                {(adsData?.homeTopBanner?.url || adsData?.homeTopBanner?.data?.attributes?.url) && (
+                  <div className="add-inner">
+                    <Link href={adsData?.homeTopBannerLink || '#'}>
+                      <img
+                        src={getStrapiMedia(adsData?.homeTopBanner)}
+                        className="img-fluid"
+                        alt="Banner Ad"
+                      />
+                    </Link>
+                  </div>
+                )}
                 {/* END OF /. ADVERTISEMENT */}
               </StickyBox>
             </div>
@@ -1213,15 +1215,17 @@ export default function Home({ initialData = null }) {
                   </div>
                   {/* END OF /. POST CATEGORY STYLE FOUR (Latest articles ) */}
                   {/* START ADVERTISEMENT */}
-                  <div className="add-inner mb-0">
-                    <Link href={adsData?.homeSecondBannerLink || '#'}>
-                      <img
-                        src={getStrapiMedia(adsData?.homeSecondBanner) || "/assets/images/add/sidebar.jpg"}
-                        className="img-fluid"
-                        alt="Banner Ad"
-                      />
-                    </Link>
-                  </div>
+                  {(adsData?.homeSecondBanner?.url || adsData?.homeSecondBanner?.data?.attributes?.url) && (
+                    <div className="add-inner mb-0">
+                      <Link href={adsData?.homeSecondBannerLink || '#'}>
+                        <img
+                          src={getStrapiMedia(adsData?.homeSecondBanner)}
+                          className="img-fluid"
+                          alt="Banner Ad"
+                        />
+                      </Link>
+                    </div>
+                  )}
                   {/* END OF /. ADVERTISEMENT */}
                 </StickyBox>
               </div>
@@ -1276,15 +1280,17 @@ export default function Home({ initialData = null }) {
                   </div>
                   {/* END OF /. WEATHER */}
                   {/* START ADVERTISEMENT */}
-                  <div className="add-inner">
-                    <Link href={adsData?.homeSidebarBannerLink || '#'} target="_blank">
-                      <img
-                        src={getStrapiMedia(adsData?.homeSidebarBanner) || "/assets/images/add/sidebar.jpg"}
-                        className="img-fluid"
-                        alt="Sidebar Banner"
-                      />
-                    </Link>
-                  </div>
+                  {(adsData?.homeSidebarBanner?.url || adsData?.homeSidebarBanner?.data?.attributes?.url) && (
+                    <div className="add-inner">
+                      <Link href={adsData?.homeSidebarBannerLink || '#'} target="_blank">
+                        <img
+                          src={getStrapiMedia(adsData?.homeSidebarBanner)}
+                          className="img-fluid"
+                          alt="Sidebar Banner"
+                        />
+                      </Link>
+                    </div>
+                  )}
                   {/* END OF /. ADVERTISEMENT */}
                   {/* START ARCHIVE */}
                   <div className="archive-wrapper">

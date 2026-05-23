@@ -176,87 +176,77 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
     const weatherUnitText = locale === 'bn' ? '°সে' : '°C';
 
     useEffect(() => {
-        getAdsManagement().then(res => {
-            setAdsData(res?.data || res || null);
-        });
-
-        if (!seedHeaderData?.headerTopData) {
-            getHeaderTop(locale).then(res => {
-                setHeaderTopData(res?.data || res || null);
-            });
-        }
-    }, [locale]);
-
-    useEffect(() => {
-        if (hasServerHeaderSeed) {
-            return;
-        }
-
-        if (typeof window !== 'undefined') {
+        // Restore menu from localStorage immediately (before API)
+        if (!hasServerHeaderSeed && typeof window !== 'undefined') {
             try {
                 const cachedHeaderMenu = window.localStorage.getItem(`headerMenu:${locale}`) || window.localStorage.getItem('headerMenu:last');
                 const cachedMobileMenu = window.localStorage.getItem(`mobileMenu:${locale}`) || window.localStorage.getItem('mobileMenu:last');
-
                 if (cachedHeaderMenu) {
-                    const parsedHeaderMenu = JSON.parse(cachedHeaderMenu);
-                    if (Array.isArray(parsedHeaderMenu) && parsedHeaderMenu.length > 0) {
-                        setMenuItems(parsedHeaderMenu);
-                    }
+                    const p = JSON.parse(cachedHeaderMenu);
+                    if (Array.isArray(p) && p.length > 0) setMenuItems(p);
                 }
-
                 if (cachedMobileMenu) {
-                    const parsedMobileMenu = JSON.parse(cachedMobileMenu);
-                    if (Array.isArray(parsedMobileMenu) && parsedMobileMenu.length > 0) {
-                        setMobileMenuItems(parsedMobileMenu);
-                    }
+                    const p = JSON.parse(cachedMobileMenu);
+                    if (Array.isArray(p) && p.length > 0) setMobileMenuItems(p);
                 }
-            } catch {
-            }
+            } catch {}
         }
 
-        // Fetch header menu items from the relocated structure
-        getMenuItems('header', locale).then(res => {
-            const headerMenuData = res?.data || [];
-            setMenuItems(headerMenuData);
-            // Extract logo and mobile menu from header attributes
-            const attrs = res?.attributes || {};
-            if (attrs.logo) setHeaderLogo(getStrapiMedia(attrs.logo));
-            const mobileMenuData = attrs.mobileMenu || [];
-            setMobileMenuItems(mobileMenuData);
+        // Fire all header API calls in parallel
+        const fetchAll = async () => {
+            const tasks = [
+                getAdsManagement(),
+                seedHeaderData?.headerTopData ? Promise.resolve(null) : getHeaderTop(locale),
+                hasServerHeaderSeed ? Promise.resolve(null) : getMenuItems('header', locale),
+                hasServerHeaderSeed ? Promise.resolve(null) : getMenuItems('sidebar', locale),
+                hasServerHeaderSeed ? Promise.resolve(null) : getCategoriesWithChildren(locale),
+            ];
 
-            if (typeof window !== 'undefined') {
-                try {
-                    window.localStorage.setItem(`headerMenu:${locale}`, JSON.stringify(headerMenuData));
-                    window.localStorage.setItem('headerMenu:last', JSON.stringify(headerMenuData));
-                    window.localStorage.setItem(`mobileMenu:${locale}`, JSON.stringify(mobileMenuData));
-                    window.localStorage.setItem('mobileMenu:last', JSON.stringify(mobileMenuData));
-                } catch {
+            const [adsRes, headerTopRes, headerMenuRes, sidebarMenuRes, categoryTreeRes] =
+                await Promise.allSettled(tasks);
+
+            if (adsRes.status === 'fulfilled' && adsRes.value) {
+                setAdsData(adsRes.value?.data || adsRes.value || null);
+            }
+            if (headerTopRes.status === 'fulfilled' && headerTopRes.value) {
+                setHeaderTopData(headerTopRes.value?.data || headerTopRes.value || null);
+            }
+            if (headerMenuRes.status === 'fulfilled' && headerMenuRes.value) {
+                const res = headerMenuRes.value;
+                const headerMenuData = res?.data || [];
+                setMenuItems(headerMenuData);
+                const attrs = res?.attributes || {};
+                if (attrs.logo) setHeaderLogo(getStrapiMedia(attrs.logo));
+                const mobileMenuData = attrs.mobileMenu || [];
+                setMobileMenuItems(mobileMenuData);
+                if (typeof window !== 'undefined') {
+                    try {
+                        window.localStorage.setItem(`headerMenu:${locale}`, JSON.stringify(headerMenuData));
+                        window.localStorage.setItem('headerMenu:last', JSON.stringify(headerMenuData));
+                        window.localStorage.setItem(`mobileMenu:${locale}`, JSON.stringify(mobileMenuData));
+                        window.localStorage.setItem('mobileMenu:last', JSON.stringify(mobileMenuData));
+                    } catch {}
                 }
             }
-        });
-
-        // Fetch sidebar menu items
-        getMenuItems('sidebar', locale).then(res => {
-            if (setSidebarMenuItems) {
-                setSidebarMenuItems(res?.data || []);
-                setSidebarData(res?.attributes || null);
+            if (sidebarMenuRes.status === 'fulfilled' && sidebarMenuRes.value) {
+                if (setSidebarMenuItems) {
+                    setSidebarMenuItems(sidebarMenuRes.value?.data || []);
+                    setSidebarData(sidebarMenuRes.value?.attributes || null);
+                }
             }
-        });
-
-        // Fetch categories tree for mega menu
-        getCategoriesWithChildren(locale).then(tree => {
-            setCategoryTree(tree || []);
-        });
-        
-        const fetchHeaderWeather = async () => {
-            const coords = await resolveClientLocation(locale);
-            const lat = coords?.lat;
-            const lon = coords?.lon;
-
-            const data = await getCurrentWeather(lat, lon, locale, { noCache: true });
-            setWeather(data);
+            if (categoryTreeRes.status === 'fulfilled' && categoryTreeRes.value) {
+                setCategoryTree(categoryTreeRes.value || []);
+            }
         };
 
+        fetchAll();
+
+        // Weather can load independently (needs geolocation, slower)
+        const fetchHeaderWeather = async () => {
+            const coords = await resolveClientLocation(locale);
+            const data = await getCurrentWeather(coords?.lat, coords?.lon, locale, { noCache: true });
+            setWeather(data);
+        };
         fetchHeaderWeather();
     }, [locale, hasServerHeaderSeed]);
 
@@ -951,14 +941,16 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                                     </Link>
                                 </div>
                                 <div className="col-sm-8 text-end">
-                                    <Link href={adsData?.headerBannerLink || '#'}>
-                                        <img 
-                                            src={getStrapiMedia(adsData?.headerBanner) || "/assets/images/add728x90-1.jpg"} 
-                                            alt="Header Banner" 
-                                            style={{ width: '728px', height: '90px', objectFit: 'cover' }}
-                                            className="img-fluid"
-                                        />
-                                    </Link>
+                                    {(adsData?.headerBanner?.url || adsData?.headerBanner?.data?.attributes?.url) && (
+                                        <Link href={adsData?.headerBannerLink || '#'}>
+                                            <img
+                                                src={getStrapiMedia(adsData?.headerBanner)}
+                                                alt="Header Banner"
+                                                style={{ width: '728px', height: '90px', objectFit: 'cover' }}
+                                                className="img-fluid"
+                                            />
+                                        </Link>
+                                    )}
                                 </div>
                             </div>
                         </div>

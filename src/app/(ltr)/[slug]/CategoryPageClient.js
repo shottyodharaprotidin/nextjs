@@ -491,16 +491,18 @@ const CategoryPage = ({ initialData = null, slug = '', page = 1 }) => {
                                     </div>
                                 </div>
                                 {/* ADVERTISEMENT */}
-                                <div className="add-inner">
-                                    <ImageWithFallback
-                                        src={getStrapiMedia(featuredImage, '/default.jpg')}
-                                        className="img-fluid"
-                                        alt={categoryName}
-                                        width={300}
-                                        height={250}
-                                        style={{ width: '100%', height: 'auto' }}
-                                    />
-                                </div>
+                                {(featuredImage?.url || featuredImage?.data?.attributes?.url) && (
+                                    <div className="add-inner">
+                                        <ImageWithFallback
+                                            src={getStrapiMedia(featuredImage)}
+                                            className="img-fluid"
+                                            alt={categoryName}
+                                            width={300}
+                                            height={250}
+                                            style={{ width: '100%', height: 'auto' }}
+                                        />
+                                    </div>
+                                )}
                                 {/* NAV TABS */}
                                 <div className={`tabs-wrapper ${locale === 'bn' ? 'tabs-wrapper-bn' : 'tabs-wrapper-en'}`}>
                                     <ul className="nav nav-tabs" id="myTab" role="tablist">

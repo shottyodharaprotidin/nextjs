@@ -10,6 +10,12 @@ import { subscribeNewsletter } from '@/services/newsletterService';
 import { getStrapiMedia, formatDate, toBengaliNumber, getStrapiLocale } from '@/lib/strapi';
 import { useLanguage } from '@/lib/LanguageContext';
 
+// Strip all tags except a safe inline subset from CMS HTML strings.
+function sanitizeCmsHtml(html) {
+  if (!html || typeof html !== 'string') return '';
+  return html.replace(/<(?!\/?(?:a|b|i|em|strong|br|span)\b)[^>]*>/gi, '');
+}
+
 const dictionary = {
   en: {
     description: "Satyadhara Pratidin - Always in search of truth. We are committed to serving neutral and objective news.",
@@ -174,6 +180,24 @@ const Footer = ({ hideMiddleHeader = false }) => {
   }, [turnstileSiteKey, loading]);
 
   useEffect(() => {
+    // Show cached footer data immediately while fresh data loads
+    const CACHE_KEY = `footerData:${locale}`;
+    const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+    try {
+      const cached = window.localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const { data, ts } = JSON.parse(cached);
+        if (Date.now() - ts < CACHE_TTL && data) {
+          setRecentPosts(data.recentPosts || []);
+          setHotTopics(data.hotTopics || []);
+          setFooterMenuItems(data.footerMenuItems || []);
+          setFooterData(data.footerData || null);
+          setGlobalSettings(data.globalSettings || null);
+          setLoading(false);
+        }
+      }
+    } catch {}
+
     const fetchData = async () => {
       try {
         const strapiLocale = getStrapiLocale(locale);
@@ -206,16 +230,30 @@ const Footer = ({ hideMiddleHeader = false }) => {
           ? globalResult.value
           : { data: null };
 
-        setRecentPosts(recentPostsData);
-        setHotTopics(tagRes?.data || []);
-
         const footerItems = footerMenuRes?.data || [];
         const footerAttrs = footerMenuRes?.attributes || {};
+        const globalRaw = globalRes?.data || globalRes || null;
+        const globalAttrs = globalRaw?.attributes || globalRaw;
+
+        setRecentPosts(recentPostsData);
+        setHotTopics(tagRes?.data || []);
         setFooterMenuItems(footerItems);
         setFooterData(footerAttrs);
+        setGlobalSettings(globalAttrs);
 
-        const globalRaw = globalRes?.data || globalRes || null;
-        setGlobalSettings(globalRaw?.attributes || globalRaw);
+        // Save to localStorage cache
+        try {
+          window.localStorage.setItem(CACHE_KEY, JSON.stringify({
+            ts: Date.now(),
+            data: {
+              recentPosts: recentPostsData,
+              hotTopics: tagRes?.data || [],
+              footerMenuItems: footerItems,
+              footerData: footerAttrs,
+              globalSettings: globalAttrs,
+            }
+          }));
+        } catch {}
       } finally {
         setLoading(false);
       }
@@ -276,7 +314,7 @@ const Footer = ({ hideMiddleHeader = false }) => {
           <div className="g-3 row">
             <div className="col-md-3">
               <img
-                src={getStrapiMedia(footerAttrs?.logo) || "/assets/images/logo-white.png"}
+                src={getStrapiMedia(footerAttrs?.logo, "/assets/images/logo-white.png")}
                 alt="footer logo"
                 className="img-fluid"
               />
@@ -361,7 +399,7 @@ const Footer = ({ hideMiddleHeader = false }) => {
                           </>
                         );
                       }
-                      return <span dangerouslySetInnerHTML={{ __html: text }} />;
+                      return <span dangerouslySetInnerHTML={{ __html: sanitizeCmsHtml(text) }} />;
                     }
                     return (
                       <>
@@ -459,21 +497,22 @@ const Footer = ({ hideMiddleHeader = false }) => {
               <div className="footer-news-grid">
                 {recentPosts.map((post, i) => {
                   const p = post.attributes || post;
-                  const img = getStrapiMedia(p.cover);
+                  const img = p.cover?.url || p.cover?.data?.attributes?.url ? getStrapiMedia(p.cover) : null;
                   const date = formatDate(p.createdAt || p.publishedAt, locale);
                   
                   return (
                     <div className="news-list-item" key={i}>
+                      {img && (
                       <div className="img-wrapper">
                         <Link href={`/article/${p.slug}`} className="thumb">
                           <img
                             src={img}
                             alt={p.title}
                             className="img-fluid"
-                            onError={(e) => e.target.src = '/default.jpg'}
                           />
                         </Link>
                       </div>
+                      )}
                       <div className="post-info-2">
                         <h5>
                           <Link href={`/article/${p.slug}`} className="title">
@@ -504,7 +543,7 @@ const Footer = ({ hideMiddleHeader = false }) => {
         <div className="container">
           <div className="align-items-center g-1 g-sm-3 row">
             <div className="col text-center text-sm-start">
-              <div className="copy" dangerouslySetInnerHTML={{ __html: footerAttrs?.copyrightText || t.copyright }}></div>
+              <div className="copy" dangerouslySetInnerHTML={{ __html: sanitizeCmsHtml(footerAttrs?.copyrightText || t.copyright) }}></div>
             </div>
             <div className="col-sm-auto">
               <ul className="footer-nav list-unstyled text-center mb-0">

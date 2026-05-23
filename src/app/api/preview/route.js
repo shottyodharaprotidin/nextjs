@@ -37,15 +37,15 @@ export async function GET(request) {
   const locale = searchParams.get('locale') || 'bn-BD';
 
   if (!process.env.PREVIEW_SECRET) {
-    return new Response('PREVIEW_SECRET not set', { status: 500 });
+    return new Response('Preview unavailable', { status: 503 });
   }
 
   if (secret !== process.env.PREVIEW_SECRET) {
-    return new Response('Invalid token', { status: 401 });
+    return new Response('Unauthorized', { status: 401 });
   }
 
   if (!slug) {
-    return new Response('Missing slug', { status: 400 });
+    return new Response('Bad request', { status: 400 });
   }
 
   console.log('Preview route:', { slug, locale });
