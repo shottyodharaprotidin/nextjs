@@ -1,16 +1,20 @@
 /** @type {import('next').NextConfig} */
+const isDev = process.env.NODE_ENV !== 'production';
+
 const nextConfig = {
   reactStrictMode: false,
   output: 'standalone',
   poweredByHeader: false,
+  compress: true,
   serverExternalPackages: ['bangla-date-converter'],
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'app.shottyodharaprotidin.com' },
       { protocol: 'https', hostname: 'shottyodharaprotidin.com' },
+      ...(isDev ? [{ protocol: 'http', hostname: 'localhost' }] : []),
     ],
     formats: ['image/avif', 'image/webp'],
-    minimumCacheTTL: 3600,
+    minimumCacheTTL: 86400,
   },
 
   async headers() {
@@ -47,7 +51,5 @@ const nextConfig = {
     ];
   },
 };
-
-  
 
 module.exports = nextConfig;

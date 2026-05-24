@@ -47,13 +47,10 @@ export async function getArticleBySlugPreview(slug, locale = 'bn-BD') {
     'status': 'draft',
   });
   const url = `/articles?${queryParams}`;
-  console.log('Fetching preview article by slug:', url);
   try {
     const data = await fetchAPI(url);
-    console.log('Preview article data length:', data?.data?.length);
     return data?.data?.[0] || null;
   } catch (e) {
-    console.log(`Preview slug lookup failed for '${slug}':`, e.message);
     return null;
   }
 }
@@ -75,13 +72,10 @@ export async function getArticleByDocumentIdPreview(documentId, locale) {
     queryParams.append('locale', strapiLocale);
   }
   const url = `/articles?${queryParams}`;
-  console.log('Fetching preview article by documentId:', url);
   try {
       const data = await fetchAPI(url);
-      console.log('Preview article data (by documentId):', data?.data?.length);
       return data?.data?.[0] || null;
   } catch (e) {
-      console.warn('Failed to fetch by documentId:', e);
       return null;
   }
 }

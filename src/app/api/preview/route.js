@@ -48,8 +48,6 @@ export async function GET(request) {
     return new Response('Bad request', { status: 400 });
   }
 
-  console.log('Preview route:', { slug, locale });
-
   const localeMap = { 'bn-BD': 'bn', 'en': 'en' };
   const appLocale = localeMap[locale] || locale;
 
@@ -70,7 +68,6 @@ export async function GET(request) {
   if (article) {
     const realSlug = article.attributes?.slug || article.slug;
     if (realSlug) {
-      console.log('Article preview →', realSlug);
       const draft = await draftMode();
       draft.enable();
       const cookieStore = await cookies();
@@ -80,14 +77,10 @@ export async function GET(request) {
   }
 
   // 4. Not an article — check single types (Header, Footer, Contact, etc.)
-  console.log('Not an article. Checking single types...');
   const targetPage = await findSingleTypeByDocumentId(slug);
   if (targetPage) {
-    console.log(`Single type preview → ${targetPage}`);
     redirect(targetPage);
   }
 
-  // 5. Fallback to homepage
-  console.log('Unknown content type. Redirecting to homepage.');
   redirect('/');
 }
