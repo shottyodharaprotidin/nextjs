@@ -499,7 +499,8 @@ export default function Home({ initialData = null }) {
           </div>
         </div>
         {/* END OF /. FEATURE SECTION */}
-        {/* START POST BLOCK SECTION */}
+        {/* START POST BLOCK SECTION — temporarily hidden, re-enable by removing this comment wrapper */}
+        {false && (
         <section className="slider-inner">
           <div className="container-fluid p-0">
             <div className="row thm-margin">
@@ -582,8 +583,9 @@ export default function Home({ initialData = null }) {
             </div>
           </div>
         </section>
+        )}
         {/* END OF /. POST BLOCK SECTION */}
-        <div className="container">
+        <div className="container mt-4">
           <div className="row gx-lg-5">
             {/* START MAIN CONTENT */}
             <div className="col-md-3 leftSidebar d-none d-xl-block">

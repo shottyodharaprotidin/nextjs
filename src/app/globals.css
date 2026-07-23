@@ -5560,8 +5560,8 @@ abbr[title] {
 
 @media (min-width: 992px) {
     .main-footer .footer-main-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        column-gap: 14px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 32px;
         row-gap: 0;
     }
 }
@@ -5575,10 +5575,6 @@ abbr[title] {
 }
 
 @media (max-width: 767px) {
-    .main-footer .footer-recent-mobile-hide {
-        display: none;
-    }
-
     .main-footer .footer-editorial p,
     .main-footer .menu-services li,
     .main-footer .menu-services li a,

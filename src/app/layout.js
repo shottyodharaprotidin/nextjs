@@ -84,6 +84,8 @@ function normalizeLocale(value) {
   return value === 'en' ? 'en' : 'bn';
 }
 
+const strapiOrigin = process.env.NEXT_PUBLIC_STRAPI_URL || 'https://app.shottyodharaprotidin.com';
+
 export default async function RootLayout({ children }) {
   const cookieStore = await cookies();
   const initialLocale = normalizeLocale(cookieStore.get('NEXT_LOCALE')?.value);
@@ -95,10 +97,8 @@ export default async function RootLayout({ children }) {
     <html lang={initialLocale} data-theme={initialTheme} suppressHydrationWarning>
       <head>
         {/* Preconnect to Strapi so image/API requests skip DNS+TCP handshake */}
-        <link rel="preconnect" href="http://localhost:1337" />
-        <link rel="dns-prefetch" href="http://localhost:1337" />
-        <link rel="preconnect" href="https://app.shottyodharaprotidin.com" />
-        <link rel="dns-prefetch" href="https://app.shottyodharaprotidin.com" />
+        <link rel="preconnect" href={strapiOrigin} />
+        <link rel="dns-prefetch" href={strapiOrigin} />
       </head>
       <body className={`locale-${initialLocale}`} suppressHydrationWarning>
         <ImportJs />

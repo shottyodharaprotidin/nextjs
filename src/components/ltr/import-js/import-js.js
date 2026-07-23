@@ -19,22 +19,7 @@ export default function ImportJs() {
             document.head.appendChild(link);
         };
         // These are already bundled — nothing to defer here; the CSS is inlined by Next.js
-        // but we schedule Bootstrap scroll enhancement immediately
         deferCss('/_next/static/css/fontawesome.css');
-
-        // Increase mouse wheel scroll speed
-        const SCROLL_MULTIPLIER = 2.5;
-        const handleWheel = (e) => {
-            if (e.ctrlKey) return; // allow browser zoom
-            e.preventDefault();
-            window.scrollBy({
-                top: e.deltaY * SCROLL_MULTIPLIER,
-                left: e.deltaX * SCROLL_MULTIPLIER,
-                behavior: 'auto',
-            });
-        };
-        window.addEventListener('wheel', handleWheel, { passive: false });
-        return () => window.removeEventListener('wheel', handleWheel);
     }, []);
     return null;
 }

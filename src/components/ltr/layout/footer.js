@@ -4,10 +4,9 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import ScrollToTopUI from '../scroll-to-top/scroll-to-top';
 import { useBackgroundImageLoader } from '../use-background-image/use-background-image';
-import { getRecentPostArticles, getLatestArticles } from '@/services/articleService';
 import { getTags, getMenuItems, getGlobalSettings } from '@/services/globalService';
 import { subscribeNewsletter } from '@/services/newsletterService';
-import { getStrapiMedia, formatDate, toBengaliNumber, getStrapiLocale } from '@/lib/strapi';
+import { getStrapiMedia, toBengaliNumber } from '@/lib/strapi';
 import { useLanguage } from '@/lib/LanguageContext';
 
 // Strip all tags except a safe inline subset from CMS HTML strings.
@@ -38,7 +37,6 @@ const dictionary = {
       ig: "Instagram"
     },
     category: "Category",
-    recentPost: "Recent Post",
     hotTopics: "Popular Topics",
     noMenuItems: "No Menu Items",
     copyright: "Copyright: \u00A9 2026 Satyadhara Pratidin",
@@ -92,7 +90,6 @@ const dictionary = {
       ig: "ইনস্টাগ্রাম"
     },
     category: "বিভাগ",
-    recentPost: "সাম্প্রতিক পোস্ট",
     hotTopics: "জনপ্রিয় টপিক",
     noMenuItems: "মেনু আইটেম নেই",
     copyright: "স্বত্ব: \u00A9 ২০২৬ সত্যধারা প্রতিদিন",
@@ -132,7 +129,6 @@ const Footer = ({ hideMiddleHeader = false }) => {
   const { locale } = useLanguage();
   const isBanglaLocale = (locale || '').toLowerCase().startsWith('bn');
   const t = dictionary[locale] || dictionary.bn;
-  const [recentPosts, setRecentPosts] = useState([]);
   const [hotTopics, setHotTopics] = useState([]);
 
   const [footerData, setFooterData] = useState(null);
@@ -188,7 +184,6 @@ const Footer = ({ hideMiddleHeader = false }) => {
       if (cached) {
         const { data, ts } = JSON.parse(cached);
         if (Date.now() - ts < CACHE_TTL && data) {
-          setRecentPosts(data.recentPosts || []);
           setHotTopics(data.hotTopics || []);
           setFooterMenuItems(data.footerMenuItems || []);
           setFooterData(data.footerData || null);
@@ -200,27 +195,11 @@ const Footer = ({ hideMiddleHeader = false }) => {
 
     const fetchData = async () => {
       try {
-        const strapiLocale = getStrapiLocale(locale);
-        const [recentResult, tagsResult, footerMenuResult, globalResult] = await Promise.allSettled([
-          getRecentPostArticles(3, locale),
+        const [tagsResult, footerMenuResult, globalResult] = await Promise.allSettled([
           getTags(12, locale),
           getMenuItems('footer', locale),
           getGlobalSettings(locale),
         ]);
-
-        let recentPostsData = recentResult.status === 'fulfilled'
-          ? (recentResult.value?.data || [])
-          : [];
-
-        // Fallback to 'bn' if 'bn-BD' recent posts are empty.
-        if (recentPostsData.length === 0 && strapiLocale === 'bn-BD') {
-          try {
-            const fallbackRes = await getLatestArticles(1, 3, 'bn', { silent: true });
-            recentPostsData = fallbackRes?.data || [];
-          } catch {
-            recentPostsData = [];
-          }
-        }
 
         const tagRes = tagsResult.status === 'fulfilled' ? tagsResult.value : { data: [] };
         const footerMenuRes = footerMenuResult.status === 'fulfilled'
@@ -235,7 +214,6 @@ const Footer = ({ hideMiddleHeader = false }) => {
         const globalRaw = globalRes?.data || globalRes || null;
         const globalAttrs = globalRaw?.attributes || globalRaw;
 
-        setRecentPosts(recentPostsData);
         setHotTopics(tagRes?.data || []);
         setFooterMenuItems(footerItems);
         setFooterData(footerAttrs);
@@ -246,7 +224,6 @@ const Footer = ({ hideMiddleHeader = false }) => {
           window.localStorage.setItem(CACHE_KEY, JSON.stringify({
             ts: Date.now(),
             data: {
-              recentPosts: recentPostsData,
               hotTopics: tagRes?.data || [],
               footerMenuItems: footerItems,
               footerData: footerAttrs,
@@ -277,7 +254,6 @@ const Footer = ({ hideMiddleHeader = false }) => {
   const footerPrimaryText = footerAttrs?.description || t.description || '';
   const hasBanglaFooterText = /[\u0980-\u09FF]/.test(footerPrimaryText);
   const applyBanglaFooterClass = isBanglaLocale || hasBanglaFooterText;
-  const recentPostTitle = footerAttrs?.recentPostTitle || t.recentPost;
   const noMenuItemsLabel = footerAttrs?.noMenuItemsText || t.noMenuItems;
   const newsletterMessages = {
     success: footerAttrs?.newsletterSuccessText || t.newsletter.success,
@@ -490,45 +466,6 @@ const Footer = ({ hideMiddleHeader = false }) => {
               </div>
             </div>
             {/* END OF /. FOOTER BOX (Category) */}
-
-            {/* START FOOTER BOX (Recent Post) */}
-            <div className="footer-box py-4 footer-recent-mobile-hide">
-              <h5 className="wiget-title">{recentPostTitle}</h5>
-              <div className="footer-news-grid">
-                {recentPosts.map((post, i) => {
-                  const p = post.attributes || post;
-                  const img = p.cover?.url || p.cover?.data?.attributes?.url ? getStrapiMedia(p.cover) : null;
-                  const date = formatDate(p.createdAt || p.publishedAt, locale);
-                  
-                  return (
-                    <div className="news-list-item" key={i}>
-                      {img && (
-                      <div className="img-wrapper">
-                        <Link href={`/article/${p.slug}`} className="thumb">
-                          <img
-                            src={img}
-                            alt={p.title}
-                            className="img-fluid"
-                          />
-                        </Link>
-                      </div>
-                      )}
-                      <div className="post-info-2">
-                        <h5>
-                          <Link href={`/article/${p.slug}`} className="title">
-                            {p.title}
-                          </Link>
-                        </h5>
-                        <ul className="align-items-center authar-info d-flex flex-wrap gap-1">
-                          <li>{date}</li>
-                        </ul>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            {/* END OF /. FOOTER BOX (Recent Post) */}
 
           </div>
 
