@@ -6,12 +6,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import StickyBox from 'react-sticky-box';
-import dynamic from 'next/dynamic';
-import "owl.carousel/dist/assets/owl.carousel.css";
-import "owl.carousel/dist/assets/owl.theme.default.css";
 import 'animate.css/animate.css';
 import { getCategoryBySlug } from '@/services/categoryService';
-import { getArticlesByCategoryEnhanced, getMostViewedByCategory, getPopularByCategory, getTopSliderByCategory, getHeadlineByCategory } from '@/services/articleService';
+import { getArticlesByCategoryEnhanced, getMostViewedByCategory, getPopularByCategory } from '@/services/articleService';
 import { getGlobalSettings } from '@/services/globalService';
 import { getStrapiMedia, formatDate } from '@/lib/strapi';
 import ImageWithFallback from '@/components/ui/ImageWithFallback';
@@ -30,7 +27,8 @@ const dictionary = {
         subscribers: "Subscribers",
         fans: "Fans",
         noNews: "No news found in this category.",
-        by: "by"
+        by: "by",
+        latestArticles: "Latest Articles"
     },
     bn: {
         loading: "লোড হচ্ছে...",
@@ -43,138 +41,15 @@ const dictionary = {
         subscribers: "সাবস্ক্রাইবার",
         fans: "ফ্যান",
         noNews: "এই বিভাগে কোনো সংবাদ পাওয়া যায়নি।",
-        by: "লিখেছেন:"
+        by: "লিখেছেন:",
+        latestArticles: "সাম্প্রতিক নিবন্ধ"
     }
 };
-
-if (typeof window !== 'undefined') {
-    window.$ = window.jQuery = require('jquery');
-}
-const OwlCarousel = dynamic(() => import('react-owl-carousel'), { ssr: false });
 
 // ---- Helper ----
 function getAttr(article) {
     return article?.attributes || article || {};
 }
-
-function ArticleCard({ article, categoryName, locale }) {
-    const a = getAttr(article);
-    const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
-    const slug = a.slug || article?.id || '#';
-    const title = a.title || '';
-    const date = formatDate(a.publishedAt || a.createdAt, locale);
-    const catName = categoryName || a.category?.data?.attributes?.name || a.category?.name || '';
-    const authorName = a.author?.data?.attributes?.name || a.author?.name || '';
-    const { locale: currentLocale } = useLanguage();
-    const t = dictionary[currentLocale] || dictionary.bn;
-
-    return (
-        <article>
-            <figure>
-                <Link href={`/article/${slug}`} className="news-image">
-                    <ImageWithFallback
-                        src={coverUrl}
-                        height={242}
-                        width={345}
-                        alt={title}
-                        className="img-fluid"
-                    />
-                </Link>
-                <span className="post-category">{catName}</span>
-            </figure>
-            <div className="post-info">
-                <h3><Link href={`/article/${slug}`}>{title}</Link></h3>
-                <ul className="authar-info d-flex flex-wrap">
-                    {date && <li><i className="ti ti-timer" /> {date}</li>}
-                    {authorName && <li className="authar d-lg-block d-none"><a href="#">{t.by} {authorName}</a></li>}
-                </ul>
-            </div>
-        </article>
-    );
-}
-
-function SliderItem({ article, categoryName, locale }) {
-    const a = getAttr(article);
-    const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
-    const slug = a.slug || article?.id || '#';
-    const title = a.title || '';
-    const date = formatDate(a.publishedAt || a.createdAt, locale);
-    const catName = categoryName || a.category?.data?.attributes?.name || a.category?.name || '';
-    const authorName = a.author?.data?.attributes?.name || a.author?.name || '';
-    const { locale: currentLocale } = useLanguage();
-    const t = dictionary[currentLocale] || dictionary.bn;
-    const views = a.viewCount || 0;
-
-    return (
-        <div className="item">
-            <div className="slider-post post-height-1">
-                <Link href={`/article/${slug}`} className="news-image">
-                    <img
-                        src={coverUrl}
-                        alt={title}
-                        className="img-fluid"
-                        onError={(e) => { e.target.src = '/default.jpg'; e.target.onerror = null; }}
-                    />
-                </Link>
-                <div className="post-text">
-                    <span className="post-category">{catName}</span>
-                    <h2><Link href={`/article/${slug}`}>{title}</Link></h2>
-                    <ul className="authar-info d-flex flex-wrap">
-                        {authorName && <li className="authar"><a href="#">{t.by} {authorName}</a></li>}
-                        {date && <li className="date">{date}</li>}
-                        {views > 0 && <li className="view"><a href="#">{views} views</a></li>}
-                    </ul>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-function GridItem({ article, categoryName, locale }) {
-    const a = getAttr(article);
-    const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
-    const slug = a.slug || article?.id || '#';
-    const title = a.title || '';
-    const date = formatDate(a.publishedAt || a.createdAt, locale);
-    const catName = categoryName || a.category?.data?.attributes?.name || a.category?.name || '';
-    const authorName = a.author?.data?.attributes?.name || a.author?.name || '';
-    const { locale: currentLocale } = useLanguage();
-    const t = dictionary[currentLocale] || dictionary.bn;
-
-    return (
-        <div className="col-6 col-sm-6 thm-padding">
-            <div className="slider-post post-height-2">
-                <Link href={`/article/${slug}`} className="news-image">
-                    <img
-                        src={coverUrl}
-                        alt={title}
-                        className="img-fluid"
-                        onError={(e) => { e.target.src = '/default.jpg'; e.target.onerror = null; }}
-                    />
-                </Link>
-                <div className="post-text">
-                    <span className="post-category">{catName}</span>
-                    <h4><Link href={`/article/${slug}`}>{title}</Link></h4>
-                    <ul className="authar-info d-flex flex-wrap">
-                        {authorName && <li className="authar d-lg-block d-none"><a href="#">{t.by} {authorName}</a></li>}
-                        {date && <li className="d-md-block d-none">{date}</li>}
-                    </ul>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-const carouselOptions = {
-    loop: true,
-    items: 1,
-    dots: true,
-    autoplay: true,
-    autoplayTimeout: 4000,
-    autoplayHoverPause: true,
-    nav: true,
-    navText: ["<i class='ti ti-angle-left'></i>", "<i class='ti ti-angle-right'></i>"],
-};
 
 function getInitialState(initialData, fallbackSlug = '', fallbackPage = 1) {
     return {
@@ -187,8 +62,6 @@ function getInitialState(initialData, fallbackSlug = '', fallbackPage = 1) {
         mostViewed: initialData?.mostViewed || [],
         popularNews: initialData?.popularNews || [],
         globalSettings: initialData?.globalSettings || null,
-        sliderData: initialData?.sliderData || [],
-        gridData: initialData?.gridData || [],
         slug: initialData?.slug || fallbackSlug,
         page: initialData?.page || fallbackPage,
     };
@@ -209,8 +82,6 @@ const CategoryPage = ({ initialData = null, slug = '', page = 1 }) => {
     const [mostViewed, setMostViewed] = useState(initialState.mostViewed);
     const [popularNews, setPopularNews] = useState(initialState.popularNews);
     const [globalSettings, setGlobalSettings] = useState(initialState.globalSettings);
-    const [sliderData, setSliderData] = useState(initialState.sliderData);
-    const [gridData, setGridData] = useState(initialState.gridData);
 
     const requestSlug = slug || initialState.slug || '';
     const requestPage = Number(page) > 0 ? Number(page) : Number(initialState.page) || 1;
@@ -228,8 +99,6 @@ const CategoryPage = ({ initialData = null, slug = '', page = 1 }) => {
         setMostViewed(initialState.mostViewed);
         setPopularNews(initialState.popularNews);
         setGlobalSettings(initialState.globalSettings);
-        setSliderData(initialState.sliderData);
-        setGridData(initialState.gridData);
         skipFetchKeyRef.current = serverSeedKey;
     }, [initialState, serverSeedKey]);
 
@@ -245,12 +114,10 @@ const CategoryPage = ({ initialData = null, slug = '', page = 1 }) => {
         const fetchData = async () => {
             setLoading(true);
             try {
-                const [catData, articlesRes, globalRes, sliderRes, gridRes] = await Promise.all([
+                const [catData, articlesRes, globalRes] = await Promise.all([
                     getCategoryBySlug(requestSlug, locale).catch(() => null),
                     getArticlesByCategoryEnhanced(requestSlug, 19, { page: requestPage }, locale).catch(() => ({ data: [] })),
                     getGlobalSettings(locale).catch(() => ({ data: null })),
-                    getTopSliderByCategory(requestSlug, 5, locale).catch(() => ({ data: [] })),
-                    getHeadlineByCategory(requestSlug, 4, locale).catch(() => ({ data: [] })),
                 ]);
 
                 if (!catData) {
@@ -265,8 +132,6 @@ const CategoryPage = ({ initialData = null, slug = '', page = 1 }) => {
                 setPagination(articlesRes?.meta?.pagination || null);
                 const globalRaw = globalRes?.data || globalRes || null;
                 setGlobalSettings(globalRaw?.attributes || globalRaw);
-                setSliderData(sliderRes?.data || []);
-                setGridData(gridRes?.data || []);
                 setLoading(false);
 
                 // Fetch secondary sidebar blocks after primary page content is visible.
@@ -290,51 +155,9 @@ const CategoryPage = ({ initialData = null, slug = '', page = 1 }) => {
         return notFound();
     }
 
-    // Keep category hero blocks populated even when flag-based API sections are sparse.
-    const getArticleKey = (article) => {
-        const a = getAttr(article);
-        return a.documentId || article?.documentId || article?.id || a.slug || '';
-    };
-
-    const mainArticles = articles;
-    const sliderArticles = (sliderData.length > 0 ? sliderData : mainArticles).slice(0, 5);
-    const showSliderSection = sliderArticles.length > 0;
-    const sliderKeys = new Set(sliderArticles.map(getArticleKey).filter(Boolean));
-
-    const gridArticles = (() => {
-        const baseGrid = Array.isArray(gridData) ? gridData : [];
-        const used = new Set(sliderKeys);
-        const dedupedBaseGrid = baseGrid.filter((article) => {
-            const key = getArticleKey(article);
-            if (!key || used.has(key)) return false;
-            used.add(key);
-            return true;
-        });
-
-        const pool = mainArticles.filter((article) => {
-            const key = getArticleKey(article);
-            if (!key || used.has(key)) return false;
-            used.add(key);
-            return true;
-        });
-
-        return [...dedupedBaseGrid, ...pool].slice(0, 4);
-    })();
-
-    const usedHeroKeys = new Set([
-        ...sliderArticles.map(getArticleKey),
-        ...gridArticles.map(getArticleKey),
-    ].filter(Boolean));
-
-    const mainArticlesUnique = mainArticles.filter((article) => {
-        const key = getArticleKey(article);
-        return key ? !usedHeroKeys.has(key) : true;
-    });
-
-    const hasMainArticles = mainArticlesUnique.length > 0;
+    const hasMainArticles = articles.length > 0;
     const showMainLoading = loading && !hasMainArticles;
-    const hasAnyVisibleContent = showSliderSection || gridArticles.length > 0 || hasMainArticles;
-    const showNoNews = !loading && !hasAnyVisibleContent;
+    const showNoNews = !loading && !hasMainArticles;
 
     return (
         <Layout hideMiddleHeader={true} globalSettings={globalSettings}>
@@ -366,35 +189,6 @@ const CategoryPage = ({ initialData = null, slug = '', page = 1 }) => {
 
             {/* *** START PAGE MAIN CONTENT *** */}
             <main className="page_main_wrapper article-page-wrapper">
-                {/* START POST BLOCK SECTION */}
-                {showSliderSection && (
-                <section className="slider-inner">
-                    <div className="container">
-                        <div className="row thm-margin">
-                            {/* LEFT: Slider */}
-                            <div className="col-12 col-md-6 thm-padding">
-                                <div className="slider-wrapper">
-                                    <OwlCarousel key={`slider-${articles.length}`} id="owl-slider" className="owl-carousel owl-theme" {...carouselOptions}>
-                                        {sliderArticles.map((article) => (
-                                            <SliderItem key={article.id} article={article} categoryName={categoryName} locale={locale} />
-                                        ))}
-                                    </OwlCarousel>
-                                </div>
-                            </div>
-                            {/* RIGHT: 2x2 grid */}
-                            <div className="col-12 col-md-6 thm-padding">
-                                <div className="row slider-right-post thm-margin">
-                                    {gridArticles.map((article) => (
-                                        <GridItem key={article.id} article={article} categoryName={categoryName} locale={locale} />
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-                )}
-                {/* END OF /. POST BLOCK SECTION */}
-
                 <div className="container">
                     <div className="row row-m article-layout-row">
                         {/* START MAIN CONTENT */}
@@ -404,24 +198,52 @@ const CategoryPage = ({ initialData = null, slug = '', page = 1 }) => {
                                     <p>{t.loading}</p>
                                 </div>
                             ) : hasMainArticles ? (
-                                <div className="post-inner categoty-style-1">
-                                    <div className="post-body">
-                                        <div className="row row-m">
-                                            {mainArticlesUnique.map((article) => (
-                                                <div className="col-md-6 col-p" key={article.id}>
-                                                    <ArticleCard article={article} categoryName={categoryName} locale={locale} />
-                                                </div>
-                                            ))}
-                                        </div>
-                                        {/* Pagination */}
-                                        {pagination && (
-                                            <Pagination
-                                                currentPage={pagination.page}
-                                                totalPages={pagination.pageCount}
-                                                basePath={`/${requestSlug}`}
-                                            />
-                                        )}
+                                <div className="post-inner categoty-style-1 category-latest-articles">
+                                    <div className="post-head">
+                                        <h2 className="title">
+                                            <strong>{t.latestArticles.split(' ')[0]}</strong> {t.latestArticles.split(' ').slice(1).join(' ')}
+                                        </h2>
                                     </div>
+                                    <div className="post-body">
+                                        {articles.map((article) => {
+                                            const a = getAttr(article);
+                                            const slug = a.slug || article?.id || '#';
+                                            const coverUrl = getStrapiMedia(a.cover, '/default.jpg');
+                                            const catName = categoryName || a.category?.data?.attributes?.name || a.category?.name || '';
+                                            const date = formatDate(a.publishedAt || a.createdAt, locale);
+                                            return (
+                                                <div className="news-list-item articles-list" key={article.id}>
+                                                    <div className="img-wrapper">
+                                                        <Link href={`/article/${slug}`} className="thumb">
+                                                            <ImageWithFallback src={coverUrl} width={218} height={150} alt={a.title} className="img-fluid w-100" />
+                                                        </Link>
+                                                    </div>
+                                                    <div className="post-info-2">
+                                                        <h4><Link href={`/article/${slug}`} className="title">{a.title}</Link></h4>
+                                                        <ul className="align-items-center authar-info d-flex flex-wrap gap-1">
+                                                            <li><span className="post-category mb-0">{catName}</span></li>
+                                                            {date && <li><i className="ti ti-timer" /> {date}</li>}
+                                                        </ul>
+                                                        {a.excerpt && <p className="d-lg-block d-none">{a.excerpt}</p>}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                    {/* Pagination */}
+                                    {pagination && (
+                                        <div className="post-footer">
+                                            <div className="row thm-margin">
+                                                <div className="col-xs-12 col-sm-12 col-md-12 thm-padding">
+                                                    <Pagination
+                                                        currentPage={pagination.page}
+                                                        totalPages={pagination.pageCount}
+                                                        basePath={`/${requestSlug}`}
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             ) : showNoNews ? (
                                 <div className="category-empty-note text-center">

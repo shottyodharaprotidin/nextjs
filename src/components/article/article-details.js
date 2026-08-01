@@ -35,7 +35,7 @@ const ClientArticleDetail = ({ article, mostViewed = [], popularNews = [], globa
     const fetchSidebarData = async () => {
       try {
         const [mostViewedRes, popularRes, settingsRes, adsRes] = await Promise.all([
-          getMostViewedArticles(5, locale),
+          getMostViewedArticles(12, locale),
           getPopularArticles(5, locale),
           getGlobalSettings(locale),
           getAdsManagement(),

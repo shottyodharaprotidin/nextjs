@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useTheme } from '@/app/theme-providers';
 import { getEpapers } from '@/lib/epaper-api';
-import { getStrapiMedia, toBengaliNumber } from '@/lib/strapi';
+import { getStrapiMedia, toBengaliNumber, SITE_URL } from '@/lib/strapi';
 import Layout from "@/components/ltr/layout/layout";
 import { getGlobalSettings } from "@/services/globalService";
 import { useLanguage } from '@/lib/LanguageContext';
@@ -45,6 +45,7 @@ export default function EpaperPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const shareUrl = `${SITE_URL}${pathname}`;
   const isAdmin = searchParams.get('admin') === 'true';
   const { locale } = useLanguage();
   const { t } = useTranslations(locale);
@@ -589,13 +590,13 @@ export default function EpaperPage() {
                 <div className="epaper-share-bar">
                   <span>{locale === 'bn' ? 'শেয়ার করুন' : 'Share'}</span>
                   <div className="epaper-share-icons">
-                    <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}`} target="_blank" rel="noopener noreferrer" className="epaper-share-icon fb" aria-label="Facebook">
+                    <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="epaper-share-icon fb" aria-label="Facebook">
                       <i className="fab fa-facebook-f" />
                     </a>
-                    <a href={`https://api.whatsapp.com/send?text=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}`} target="_blank" rel="noopener noreferrer" className="epaper-share-icon wa" aria-label="WhatsApp">
+                    <a href={`https://api.whatsapp.com/send?text=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="epaper-share-icon wa" aria-label="WhatsApp">
                       <i className="fab fa-whatsapp" />
                     </a>
-                    <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}`} target="_blank" rel="noopener noreferrer" className="epaper-share-icon tw" aria-label="Twitter">
+                    <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="epaper-share-icon tw" aria-label="Twitter">
                       <i className="fab fa-twitter" />
                     </a>
                   </div>
@@ -724,13 +725,13 @@ export default function EpaperPage() {
                 <div className="modal-share-bar">
                   <div className="share-label">{locale === 'bn' ? 'শেয়ার করুন' : 'Share'}</div>
                   <div className="share-icons">
-                    <button onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`, '_blank')} aria-label="facebook">
+                    <button onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, '_blank')} aria-label="facebook">
                       <img alt="facebook" src="https://images.dailyamardesh.com/social/facebook.png" width="22" height="22" />
                     </button>
-                    <button onClick={() => window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(window.location.href)}`, '_blank')} aria-label="whatsapp">
+                    <button onClick={() => window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareUrl)}`, '_blank')} aria-label="whatsapp">
                       <img alt="whatsapp" src="https://images.dailyamardesh.com/social/whatsapp.png" width="22" height="22" />
                     </button>
-                    <button onClick={() => window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}`, '_blank')} aria-label="twitter">
+                    <button onClick={() => window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}`, '_blank')} aria-label="twitter">
                       <img alt="twitter" src="https://images.dailyamardesh.com/social/twitter.png" width="22" height="22" />
                     </button>
                   </div>

@@ -767,6 +767,15 @@ article:hover figure a:before,
     padding-top: 0;
     padding-bottom: 0;
 }
+.featured-carousel-static .img-wrapper {
+    height: 90px;
+    overflow: hidden;
+}
+.featured-carousel-static .img-wrapper img {
+    height: 100% !important;
+    width: 100% !important;
+    object-fit: cover;
+}
 
 .feature-section .container {
     padding-top: 0;
@@ -6071,6 +6080,12 @@ figure.social-icon {
 figure.social-icon img {
     max-width: 100%;
     position: relative;
+}
+
+.post_details_block figure.social-icon img {
+    width: 100%;
+    height: auto;
+    max-height: 700px;
 }
 
 figure.social-icon>div {

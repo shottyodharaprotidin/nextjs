@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { getShareCounts, incrementShareCount } from '@/services/shareCountService';
+import { SITE_URL } from '@/lib/strapi';
 
 /**
  * Floating Social Share Bar
@@ -14,8 +15,7 @@ const SocialShare = ({ title, slug, articleId }) => {
   const [counts, setCounts] = useState(null);
 
   useEffect(() => {
-    const baseUrl = window.location.origin;
-    setArticleUrl(`${baseUrl}/article/${slug}`);
+    setArticleUrl(`${SITE_URL}/article/${slug}`);
   }, [slug]);
 
   // Fetch share counts

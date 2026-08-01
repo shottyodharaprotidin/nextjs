@@ -6,7 +6,7 @@ import "owl.carousel/dist/assets/owl.theme.default.css";
 import 'animate.css/animate.css'
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
-import { getStrapiMedia, formatDate } from "@/lib/strapi";
+import { getStrapiMedia, formatDate, SITE_URL } from "@/lib/strapi";
 import { useTranslations } from '@/lib/translations';
 
 if (typeof window !== "undefined") {
@@ -26,7 +26,7 @@ const ArticleRelated = ({ articles, locale = 'bn', articleSlug = '', articleTitl
 
     useEffect(() => {
         if (articleSlug) {
-            setArticleUrl(`${window.location.origin}/article/${articleSlug}`);
+            setArticleUrl(`${SITE_URL}/article/${articleSlug}`);
             try {
                 const saved = JSON.parse(localStorage.getItem('rasel_saved_articles') || '[]');
                 if (saved.includes(articleSlug)) {

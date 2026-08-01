@@ -29,7 +29,7 @@ export async function generateMetadata({ params }) {
   const seo = data.seo || {};
   const metaTitle = seo.metaTitle || data.title;
   const metaDescription = seo.metaDescription || data.excerpt || '';
-  const shareImage = getStrapiMedia(seo.shareImage) || getStrapiMedia(data.cover);
+  const shareImage = getStrapiMedia(seo.shareImage, null) || getStrapiMedia(data.cover, null) || getStrapiMedia(null);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://shottyodharaprotidin.com';
   const articleUrl = `${siteUrl}/article/${slug}`;
 

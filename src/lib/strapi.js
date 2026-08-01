@@ -3,6 +3,12 @@ const SERVER_API_TOKEN = process.env.STRAPI_API_TOKEN;
 const DEFAULT_TIMEOUT_MS = Number(process.env.NEXT_PUBLIC_API_TIMEOUT_MS || 8000);
 const DEFAULT_REVALIDATE_SECONDS = Number(process.env.NEXT_PUBLIC_STRAPI_REVALIDATE_SECONDS || 120);
 
+// Canonical public site URL — always use this (never window.location) for share
+// links, canonical tags, or anything a social crawler needs to fetch, since
+// window.location reflects whatever host is actually serving the page
+// (localhost, a staging domain, a preview deploy) which crawlers can't reach.
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://shottyodharaprotidin.com';
+
 function withStrapiBaseUrl(url) {
   if (!url) return null;
   return url.startsWith('http') ? url : `${STRAPI_URL}${url}`;
@@ -164,9 +170,11 @@ export function getStrapiLocale(locale) {
  * Supports 'bn' (Bengali) and 'en' (English)
  */
 export function formatDate(dateString, localeArg, includeBanglaDate = false) {
+  if (!dateString) return '';
   const date = new Date(dateString);
-  const locale = localeArg || 'bn'; 
-  
+  if (isNaN(date.getTime())) return '';
+  const locale = localeArg || 'bn';
+
   const options = {
     weekday: 'long',
     year: 'numeric',

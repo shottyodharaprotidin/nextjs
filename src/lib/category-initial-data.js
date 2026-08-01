@@ -3,8 +3,6 @@ import {
   getArticlesByCategoryEnhanced,
   getMostViewedByCategory,
   getPopularByCategory,
-  getTopSliderByCategory,
-  getHeadlineByCategory,
 } from "@/services/articleService";
 import { getGlobalSettings } from "@/services/globalService";
 
@@ -22,8 +20,6 @@ export async function getCategoryInitialData(slug, page = 1, locale = "bn") {
       mostViewed: [],
       popularNews: [],
       globalSettings: null,
-      sliderData: [],
-      gridData: [],
       serverTimestamp: Date.now(),
     };
   }
@@ -35,16 +31,12 @@ export async function getCategoryInitialData(slug, page = 1, locale = "bn") {
       catData,
       articlesRes,
       globalRes,
-      sliderRes,
-      gridRes,
       mostViewedRes,
       popularRes,
     ] = await Promise.allSettled([
       getCategoryBySlug(slug, locale),
       getArticlesByCategoryEnhanced(slug, 19, { page: safePage }, locale),
       getGlobalSettings(locale),
-      getTopSliderByCategory(slug, 5, locale),
-      getHeadlineByCategory(slug, 4, locale),
       getMostViewedByCategory(slug, 5, locale),
       getPopularByCategory(slug, 5, locale),
     ]);
@@ -63,16 +55,12 @@ export async function getCategoryInitialData(slug, page = 1, locale = "bn") {
         mostViewed: [],
         popularNews: [],
         globalSettings: null,
-        sliderData: [],
-        gridData: [],
         serverTimestamp: Date.now(),
       };
     }
 
     const articlesData = articlesRes.status === "fulfilled" ? articlesRes.value : null;
     const globalDataRaw = globalRes.status === "fulfilled" ? globalRes.value : null;
-    const sliderData = sliderRes.status === "fulfilled" ? sliderRes.value : null;
-    const gridData = gridRes.status === "fulfilled" ? gridRes.value : null;
     const mostViewedData = mostViewedRes.status === "fulfilled" ? mostViewedRes.value : null;
     const popularData = popularRes.status === "fulfilled" ? popularRes.value : null;
 
@@ -91,8 +79,6 @@ export async function getCategoryInitialData(slug, page = 1, locale = "bn") {
       mostViewed: mostViewedData?.data || [],
       popularNews: popularData?.data || [],
       globalSettings,
-      sliderData: sliderData?.data || [],
-      gridData: gridData?.data || [],
       serverTimestamp: Date.now(),
     };
   } catch {
@@ -108,8 +94,6 @@ export async function getCategoryInitialData(slug, page = 1, locale = "bn") {
       mostViewed: [],
       popularNews: [],
       globalSettings: null,
-      sliderData: [],
-      gridData: [],
       serverTimestamp: Date.now(),
     };
   }

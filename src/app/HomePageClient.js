@@ -14,10 +14,8 @@ import { getYoutubeVideos, getActivePoll } from "@/services/mediaService";
 import { getGlobalSettings, getTags, getTrendingCategories, getSidebarCategories, getAdsManagement } from "@/services/globalService";
 import { getWeatherForecast } from "@/services/weatherService";
 import { resolveClientLocation } from "@/services/locationService";
-import { getStrapiMedia, formatDate, toBengaliNumber } from "@/lib/strapi";
+import { getStrapiMedia, formatDate, toBengaliNumber, SITE_URL } from "@/lib/strapi";
 import { localizeLocationLabel } from "@/lib/locationLocalization";
-
-import StickyBox from "react-sticky-box";
 
 const YoutubeVideo = dynamic(() => import("@/components/ltr/youtube-video/youtube-video"), { ssr: false });
 const DatePickerComponents = dynamic(() => import("@/components/ltr/date-picker/date-picker"), { ssr: false });
@@ -121,6 +119,7 @@ export default function Home({ initialData = null }) {
   const { locale } = useLanguage();
   const t = dictionary[locale] || dictionary.bn;
   const HOME_CACHE_KEY = `homeCache:v2:${locale}`;
+  const RECENT_ARTICLES_PAGE_SIZE = 7;
   const seed = initialData || null;
 
   // State untuk menyimpan data dari API
@@ -128,6 +127,7 @@ export default function Home({ initialData = null }) {
   const [popular, setPopular] = useState(seed?.popular || []);
   const [trending, setTrending] = useState(seed?.trending || []);
   const [latest, setLatest] = useState(seed?.latest || []);
+  const [allRecent, setAllRecent] = useState(seed?.allRecent || []);
   const [topNews, setTopNews] = useState(seed?.topNews || []);
   const [mostRead, setMostRead] = useState(seed?.mostRead || []);
   const [popularNews, setPopularNews] = useState(seed?.popularNews || []);
@@ -154,13 +154,12 @@ export default function Home({ initialData = null }) {
   });
   const [loading, setLoading] = useState(false);
   
-  // Pagination state
+  // Pagination state (client-side paging through the curated "isRecentPost" list)
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(seed?.totalPages || 1);
   const [currentPageUrl, setCurrentPageUrl] = useState('');
   const [isRecentFooterLiked, setIsRecentFooterLiked] = useState(false);
 
-  const shareBaseUrl = currentPageUrl || 'https://shottyodharaprotidin.com';
+  const shareBaseUrl = currentPageUrl || SITE_URL;
   const shareTitle = t.recentArticles;
   const shareText = locale === 'bn' ? 'সাম্প্রতিক নিবন্ধ দেখুন' : 'Check out recent articles';
   const encodedShareUrl = encodeURIComponent(shareBaseUrl);
@@ -194,7 +193,7 @@ export default function Home({ initialData = null }) {
   const handleShareClick = async (e) => {
     e.preventDefault();
     if (typeof window === 'undefined') return;
-    const url = currentPageUrl || window.location.href;
+    const url = currentPageUrl || `${SITE_URL}${window.location.pathname}${window.location.search}`;
 
     if (navigator.share) {
       try {
@@ -248,6 +247,8 @@ export default function Home({ initialData = null }) {
   })();
   const displayTrending = trending;
   const displayLatest = latest;
+  const displayAllRecent = allRecent;
+  const recentTotalPages = Math.max(1, Math.ceil(displayLatest.length / RECENT_ARTICLES_PAGE_SIZE));
   const displayTopNews = topNews;
   const displayMostRead = mostRead;
   const displayPopularNews = popularNews;
@@ -262,6 +263,7 @@ export default function Home({ initialData = null }) {
     setPopular(seed.popular || []);
     setTrending(seed.trending || []);
     setLatest(seed.latest || []);
+    setAllRecent(seed.allRecent || []);
     setTopNews(seed.topNews || []);
     setMostRead(seed.mostRead || []);
     setPopularNews(seed.popularNews || []);
@@ -285,35 +287,18 @@ export default function Home({ initialData = null }) {
       locationLabel: '',
       daily: [],
     });
-    setTotalPages(seed.totalPages || 1);
     setCurrentPage(1);
   }, [seed, locale]);
 
-  const handlePageChange = async (page) => {
+  const handlePageChange = (page, totalPages) => {
     if (page < 1 || page > totalPages) return;
-    setLoading(true); // Optional: show loading indicator specifically for this section
-    try {
-      const res = await getLatestArticles(page, 20, locale);
-      
-      if (res && res.data) {
-        setLatest(res.data);
-        setCurrentPage(page);
-      }
-      
-      // Scroll to the latest articles section if needed
-      const element = document.getElementById('latest-articles');
-      // if (element) element.scrollIntoView({ behavior: 'smooth' });
-    } catch (error) {
-      console.error('Error changing page:', error);
-    } finally {
-      setLoading(false);
-    }
+    setCurrentPage(page);
   };
 
   useEffect(() => {
     // Remove RTL direction
     document.documentElement.removeAttribute('dir', 'rtl');
-    setCurrentPageUrl(window.location.href);
+    setCurrentPageUrl(`${SITE_URL}${window.location.pathname}${window.location.search}`);
     setIsRecentFooterLiked(window.localStorage.getItem('recentFooterLiked') === '1');
     
     // Fetch data dari API
@@ -354,13 +339,13 @@ export default function Home({ initialData = null }) {
               setPopular(cached.popular || []);
               setTrending(cached.trending || []);
               setLatest(cached.latest || []);
+              setAllRecent(cached.allRecent || []);
               setTopNews(cached.topNews || []);
               setMostRead(cached.mostRead || []);
               setPopularNews(cached.popularNews || []);
               setTechArticles(cached.techArticles || []);
               setEditorPicks(cached.editorPicks || []);
               setLatestReviews(cached.latestReviews || []);
-              if (cached.totalPages) setTotalPages(cached.totalPages);
             }
           }
         } catch {
@@ -384,7 +369,7 @@ export default function Home({ initialData = null }) {
         const popularNewsPromise  = getPopularNewsArticles(10, locale);
         const techPromise         = getTechInnovationArticles(4, locale);
         const editorPromise       = getEditorChoiceArticles(5, locale);
-        const recentPostPromise   = getRecentPostArticles(20, locale);
+        const recentPostPromise   = getRecentPostArticles(25, locale);
         const trendingCatPromise  = getTrendingCategories(20, locale);
         const sidebarCatPromise   = getSidebarCategories(20, locale);
         const adsPromise          = getAdsManagement();
@@ -398,7 +383,7 @@ export default function Home({ initialData = null }) {
         setPopular(middleSliderRes.value?.data || []);
         setTrending(headlineRes.value?.data || []);
         setLatest(latestRes.value?.data || []);
-        setTotalPages(latestRes.value?.meta?.pagination?.pageCount || 1);
+        setAllRecent(latestRes.value?.data || []);
 
         // --- Wave 2: everything else (already in-flight) + weather (needs location) ---
         const resolvedLocation = await locationPromise;
@@ -459,13 +444,13 @@ export default function Home({ initialData = null }) {
               popular: middleSliderRes.value?.data || [],
               trending: headlineRes.value?.data || [],
               latest: (recentPostRes.value?.data && recentPostRes.value.data.length > 0) ? recentPostRes.value.data : (latestRes.value?.data || []),
+              allRecent: latestRes.value?.data || [],
               topNews: topNewsRes.value?.data || [],
               mostRead: mostReadRes.value?.data || [],
               popularNews: popularNewsRes.value?.data || [],
               techArticles: techRes.value?.data || [],
               editorPicks: editorRes.value?.data || [],
               latestReviews: selectRecentReviewArticles(latestRes.value?.data || [], 7),
-              totalPages: latestRes.value?.meta?.pagination?.pageCount || 1,
               cachedAt: Date.now(),
             }));
           } catch {
@@ -586,10 +571,10 @@ export default function Home({ initialData = null }) {
         )}
         {/* END OF /. POST BLOCK SECTION */}
         <div className="container mt-4">
-          <div className="row gx-lg-5">
+          <div className="row gx-lg-5 align-items-start">
             {/* START MAIN CONTENT */}
             <div className="col-md-3 leftSidebar d-none d-xl-block">
-              <StickyBox >
+              <div>
                 <div className="panel_header">
                   <h4>
                     <strong>{t.topNews}</strong>
@@ -687,10 +672,10 @@ export default function Home({ initialData = null }) {
                   </div>
                 </div>
                 {/* END OF /. NAV TABS */}
-              </StickyBox>
+              </div>
             </div>
             <div className="col-sm-7 col-md-8 col-xl-6 border-start border-end main-content">
-              <StickyBox>
+              <div>
                 {/* START POST CATEGORY STYLE ONE (Popular news) */}
                 <div className="post-inner">
                   {/* post body */}
@@ -721,7 +706,13 @@ export default function Home({ initialData = null }) {
                 {/* END OF /. POST CATEGORY STYLE ONE (Popular news) */}
                 <div className="news-grid-2 border-top pt-4 mb-4">
                   <div className="row gx-3 gx-lg-4 gy-4">
-                    {(displayLatest.length > 3 ? displayLatest.slice(3, 9) : []).map((article, i) => {
+                    {(() => {
+                      const featuredSlug = displayPopular.length > 0 ? getArt(displayPopular[0], locale).slug : null;
+                      const gridArticles = (displayAllRecent.length > 0 ? displayAllRecent : [])
+                        .filter((article) => getArt(article, locale).slug !== featuredSlug)
+                        .slice(0, 18);
+                      return gridArticles;
+                    })().map((article, i) => {
                       const a = getArt(article, locale);
                       const iconClass = a.videoUrl ? 'fa-play' : 'fa-camera';
                       return (
@@ -756,12 +747,12 @@ export default function Home({ initialData = null }) {
                   </div>
                 )}
                 {/* END OF /. ADVERTISEMENT */}
-              </StickyBox>
+              </div>
             </div>
             {/* END OF /. MAIN CONTENT */}
             {/* START SIDE CONTENT */}
             <div className={`col-sm-5 col-md-4 col-xl-3 rightSidebar ${locale === 'bn' ? 'rightSidebar-locale-bn' : 'rightSidebar-locale-en'}`}>
-              <StickyBox>
+              <div>
                 <div className="d-none d-md-block">
                   {/* START SOCIAL COUNTER TEXT */}
                   <div className="align-items-center d-flex fs-6 justify-content-center mb-1 text-center social-counter-total">
@@ -928,7 +919,7 @@ export default function Home({ initialData = null }) {
                   </div>
                 </div>
                 {/* END OF /. LATEST REVIEWS */}
-              </StickyBox>
+              </div>
             </div>
             {/* END OF /. SIDE CONTENT */}
           </div>
@@ -952,9 +943,9 @@ export default function Home({ initialData = null }) {
         {/* END OF /. YOUTUBE VIDEO */}
         <section className="articles-wrapper">
           <div className="container">
-            <div className="row gx-lg-5">
+            <div className="row gx-lg-5 align-items-start">
               <div className={`col-md-3 leftSidebar d-none d-lg-block ${locale === 'bn' ? 'leftSidebar-locale-bn' : 'leftSidebar-locale-en'}`}>
-                <StickyBox>
+                <div>
                   {/* START TECH & INNOVATION */}
                   <div className="panel_inner tech-innovation-panel">
                     <div className="panel_header">
@@ -1027,10 +1018,10 @@ export default function Home({ initialData = null }) {
                     </div>
                   </div>
                   {/* END OF /. EDITOR'S PICKS */}
-                </StickyBox>
+                </div>
               </div>
               <div className="col-sm-7 col-md-8 col-xl-6 border-start border-end main-content">
-                <StickyBox>
+                <div>
                   {/* START POST CATEGORY STYLE FOUR (Latest articles ) */}
                   <div className={`post-inner recent-articles-panel ${locale === 'bn' ? 'recent-articles-panel-bn' : 'recent-articles-panel-en'}`}>
                     {/*post header*/}
@@ -1039,7 +1030,7 @@ export default function Home({ initialData = null }) {
                     </div>
                     {/* post body */}
                     <div className="post-body">
-                      {(displayLatest.length > 0 ? displayLatest.slice(0, 5) : []).map((article, i) => {
+                      {(displayLatest.length > 0 ? displayLatest.slice((currentPage - 1) * RECENT_ARTICLES_PAGE_SIZE, currentPage * RECENT_ARTICLES_PAGE_SIZE) : []).map((article, i) => {
                         const a = getArt(article);
                         return (
                           <div key={a.id || `la-${i}`} className="news-list-item articles-list">
@@ -1070,50 +1061,50 @@ export default function Home({ initialData = null }) {
                       <div className="row thm-margin">
                         <div className="col-md-8 thm-padding">
                           {/* pagination */}
-                          {totalPages > 1 && (
+                          {recentTotalPages > 1 && (
                             <ul className="pagination">
                               <li className={`${currentPage === 1 ? 'disabled' : ''}`}>
                                 {currentPage === 1 ? (
                                   <span className="ti ti-angle-left" />
                                 ) : (
-                                  <a href="#" onClick={(e) => { e.preventDefault(); handlePageChange(currentPage - 1); }}>
+                                  <a href="#" onClick={(e) => { e.preventDefault(); handlePageChange(currentPage - 1, recentTotalPages); }}>
                                     <span className="ti ti-angle-left" />
                                   </a>
                                 )}
                               </li>
-                              
+
                               {(() => {
                                 const pages = [];
                                 const maxVisible = 5;
-                                
-                                if (totalPages <= maxVisible + 1) {
-                                  for (let i = 1; i <= totalPages; i++) {
+
+                                if (recentTotalPages <= maxVisible + 1) {
+                                  for (let i = 1; i <= recentTotalPages; i++) {
                                     pages.push(i);
                                   }
                                 } else {
                                   let startPage, endPage;
-                                  
+
                                   if (currentPage <= 3) {
                                     startPage = 1;
                                     endPage = 5;
-                                  } else if (currentPage >= totalPages - 2) {
-                                    startPage = totalPages - 4;
-                                    endPage = totalPages;
+                                  } else if (currentPage >= recentTotalPages - 2) {
+                                    startPage = recentTotalPages - 4;
+                                    endPage = recentTotalPages;
                                   } else {
                                     startPage = currentPage - 2;
                                     endPage = currentPage + 2;
                                   }
-                                  
+
                                   if (startPage < 1) { startPage = 1; endPage = 5; }
-                                  if (endPage > totalPages) { endPage = totalPages; startPage = totalPages - 4; }
+                                  if (endPage > recentTotalPages) { endPage = recentTotalPages; startPage = recentTotalPages - 4; }
 
                                   for (let i = startPage; i <= endPage; i++) {
                                     pages.push(i);
                                   }
-                                  
-                                  if (endPage < totalPages) {
+
+                                  if (endPage < recentTotalPages) {
                                      pages.push('...');
-                                     pages.push(totalPages);
+                                     pages.push(recentTotalPages);
                                   }
                                 }
 
@@ -1124,7 +1115,7 @@ export default function Home({ initialData = null }) {
                                     ) : currentPage === page ? (
                                       <span>{page}</span>
                                     ) : (
-                                      <a href="#" onClick={(e) => { e.preventDefault(); handlePageChange(page); }}>
+                                      <a href="#" onClick={(e) => { e.preventDefault(); handlePageChange(page, recentTotalPages); }}>
                                         {page}
                                       </a>
                                     )}
@@ -1132,11 +1123,11 @@ export default function Home({ initialData = null }) {
                                 ));
                               })()}
 
-                              <li className={`${currentPage === totalPages ? 'disabled' : ''}`}>
-                                {currentPage === totalPages ? (
+                              <li className={`${currentPage === recentTotalPages ? 'disabled' : ''}`}>
+                                {currentPage === recentTotalPages ? (
                                   <span className="ti ti-angle-right" />
                                 ) : (
-                                  <a href="#" onClick={(e) => { e.preventDefault(); handlePageChange(currentPage + 1); }}>
+                                  <a href="#" onClick={(e) => { e.preventDefault(); handlePageChange(currentPage + 1, recentTotalPages); }}>
                                     <i className="ti ti-angle-right" />
                                   </a>
                                 )}
@@ -1229,10 +1220,10 @@ export default function Home({ initialData = null }) {
                     </div>
                   )}
                   {/* END OF /. ADVERTISEMENT */}
-                </StickyBox>
+                </div>
               </div>
               <div className="col-sm-5 col-md-4 col-xl-3 rightSidebar">
-                <StickyBox>
+                <div>
                   {/* START WEATHER */}
                   <div className="weather-wrapper-2 weather-bg-2">
                     <div className="weather-temperature">
@@ -1365,7 +1356,7 @@ export default function Home({ initialData = null }) {
                   {/* START TAGS */}
                   <Tags data={tags} isLoading={false} />
                   {/* END OF /. TAGS */}
-                </StickyBox>
+                </div>
               </div>
             </div>
           </div>
