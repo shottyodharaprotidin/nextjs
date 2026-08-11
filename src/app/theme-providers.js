@@ -4,7 +4,7 @@ import { LanguageProvider } from '@/lib/LanguageContext'
 import { HeaderDataProvider } from '@/lib/HeaderDataContext'
 
 const ThemeContext = createContext({
-  theme: 'skin-dark',
+  theme: 'light',
   setTheme: () => {},
 })
 
@@ -14,12 +14,12 @@ const ALLOWED_THEMES = ['light', 'skin-dark']
 
 const ThemeProvider = ({ children }) => {
   const getInitialTheme = () => {
-    if (typeof window === 'undefined') return 'skin-dark'
+    if (typeof window === 'undefined') return 'light'
     const stored = window.localStorage.getItem('theme')
-    return ALLOWED_THEMES.includes(stored) ? stored : 'skin-dark'
+    return ALLOWED_THEMES.includes(stored) ? stored : 'light'
   }
 
-  const [theme, setThemeState] = useState('skin-dark')
+  const [theme, setThemeState] = useState('light')
 
   useEffect(() => {
     // Only sync state — the inline script already set data-theme before paint
@@ -28,7 +28,7 @@ const ThemeProvider = ({ children }) => {
   }, [])
 
   const setTheme = (nextTheme) => {
-    const resolvedTheme = ALLOWED_THEMES.includes(nextTheme) ? nextTheme : 'skin-dark'
+    const resolvedTheme = ALLOWED_THEMES.includes(nextTheme) ? nextTheme : 'light'
     setThemeState(resolvedTheme)
 
     if (typeof window !== 'undefined') {

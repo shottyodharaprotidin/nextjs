@@ -72,6 +72,10 @@ const YoutubeVideo = ({ data = [], isLoading = false }) => {
   const playerContainerRef = useRef(null);
   const apiReadyRef = useRef(false);
   const pendingVideoRef = useRef(null);
+  const videosRef = useRef([]);
+  const lastLoadedIdRef = useRef(null);
+  const retryCountRef = useRef(0);
+  const handlePlayerErrorRef = useRef(() => {});
   const { locale } = useLanguage();
   const t = dictionary[locale] || dictionary.bn;
 
@@ -142,11 +146,43 @@ const YoutubeVideo = ({ data = [], isLoading = false }) => {
       try { playerRef.current.destroy(); } catch (_) {}
       playerRef.current = null;
     }
+    retryCountRef.current = 0;
+    lastLoadedIdRef.current = videoId;
     playerRef.current = new window.YT.Player(playerContainerRef.current, {
       videoId,
-      playerVars: { autoplay: 0, rel: 0, modestbranding: 1, controls: 1 },
+      playerVars: {
+        autoplay: 0,
+        rel: 0,
+        modestbranding: 1,
+        controls: 1,
+        origin: typeof window !== 'undefined' ? window.location.origin : undefined,
+      },
+      events: {
+        onError: (event) => handlePlayerErrorRef.current(event, videoId),
+      },
     });
   }, []);
+
+  // Recover from a broken/unplayable video instead of leaving the player stuck:
+  // retry once (transient API hiccups happen), then skip to the next playlist item.
+  handlePlayerErrorRef.current = (event, failedVideoId) => {
+    if (retryCountRef.current < 1) {
+      retryCountRef.current += 1;
+      if (playerRef.current?.loadVideoById) {
+        playerRef.current.loadVideoById(failedVideoId);
+      }
+      return;
+    }
+
+    const list = videosRef.current.slice(0, 5);
+    const failedIndex = list.findIndex((v) => v.id === failedVideoId);
+    const nextIndex = ((failedIndex >= 0 ? failedIndex : 0) + 1) % (list.length || 1);
+    const nextVideo = list[nextIndex];
+    if (nextVideo && nextVideo.id !== failedVideoId) {
+      setSelectedVideo(nextIndex);
+      initPlayer(nextVideo.id);
+    }
+  };
 
   useEffect(() => {
     if (isLoading) {
@@ -155,7 +191,7 @@ const YoutubeVideo = ({ data = [], isLoading = false }) => {
       const formattedVideos = data.map(item => {
         const v = item.attributes || item;
         const videoId = getVideoId(v.youtubeUrl || v.videoUrl);
-        
+
         // Handle thumbnail from dedicated collection or fallback to youtube default
         const thumbData = v.thumbnail?.data?.attributes || v.thumbnail?.attributes || v.thumbnail?.data || v.thumbnail;
         const thumbUrl = thumbData ? getStrapiMedia(thumbData) : `https://i.ytimg.com/vi/${videoId}/default.jpg`;
@@ -173,17 +209,23 @@ const YoutubeVideo = ({ data = [], isLoading = false }) => {
     }
   }, [data, isLoading]);
 
-  // Auto-init first video once both videos and API are ready
+  useEffect(() => {
+    videosRef.current = videos;
+  }, [videos]);
+
+  // Auto-init first video once both videos and API are ready.
+  // Also re-inits if the first video actually changed (e.g. a later re-fetch
+  // replaced the playlist) rather than getting permanently stuck on video #1.
   useEffect(() => {
     if (!videos.length || isLoading) return;
     const firstId = videos[0]?.id;
-    if (!firstId) return;
+    if (!firstId || firstId === lastLoadedIdRef.current) return;
     if (apiReadyRef.current && window.YT?.Player) {
-      if (!playerRef.current) initPlayer(firstId);
+      initPlayer(firstId);
     } else {
       pendingVideoRef.current = firstId;
     }
-  }, [videos, isLoading]);
+  }, [videos, isLoading, initPlayer]);
 
   const handleThumbnailClick = (index) => {
     setSelectedVideo(index);
@@ -191,6 +233,8 @@ const YoutubeVideo = ({ data = [], isLoading = false }) => {
     if (!vid) return;
     if (apiReadyRef.current && window.YT?.Player) {
       if (playerRef.current?.loadVideoById) {
+        retryCountRef.current = 0;
+        lastLoadedIdRef.current = vid.id;
         playerRef.current.loadVideoById(vid.id);
       } else {
         initPlayer(vid.id);

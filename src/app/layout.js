@@ -91,7 +91,7 @@ export default async function RootLayout({ children }) {
   const initialLocale = normalizeLocale(cookieStore.get('NEXT_LOCALE')?.value);
   const initialHeaderData = await getHeaderInitialData(initialLocale);
   const rawTheme = cookieStore.get('theme')?.value;
-  const initialTheme = (rawTheme === 'light' || rawTheme === 'skin-dark') ? rawTheme : 'skin-dark';
+  const initialTheme = (rawTheme === 'light' || rawTheme === 'skin-dark') ? rawTheme : 'light';
 
   return (
     <html lang={initialLocale} data-theme={initialTheme} suppressHydrationWarning>
