@@ -2203,7 +2203,7 @@ nav.navbar.custom-navbar .dropdown-menu.megamenu-content .col-menu-video:first-c
 .news-ticker-track {
     display: flex;
     width: max-content;
-    animation: newsTickerMarquee 66s linear infinite;
+    animation: newsTickerMarquee 130s linear infinite;
     will-change: transform;
 }
 
@@ -2336,7 +2336,7 @@ body.locale-bn .page_main_wrapper .news-ticker .item a {
     }
 
     .news-ticker-track {
-        animation-duration: 62s;
+        animation-duration: 110s;
     }
 
     .news-ticker .item {
@@ -2695,6 +2695,11 @@ figure img {
     line-height: 14px;
     text-transform: uppercase;
     border-radius: 2px;
+}
+
+.post-category-featured {
+    background-color: #1b1c26;
+    margin-right: 6px;
 }
 
 .post-text h2,

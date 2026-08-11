@@ -36,6 +36,7 @@ const getArt = (article, locale = 'bn') => {
     excerpt: d.excerpt || '',
     videoUrl: d.videoUrl || null,
     rating: d.rating || null,
+    isFeatured: !!d.isFeatured,
     id: article?.id || 0,
   };
 };
@@ -63,6 +64,7 @@ const dictionary = {
     by: 'By',
     editor: 'Editor',
     news: 'News',
+    featuredNews: 'Featured News',
     trendingTopics: 'Trending Topics',
     seeAllCategories: 'See All Categories',
     recentReviews: 'Recent Reviews',
@@ -92,6 +94,7 @@ const dictionary = {
     by: 'লিখেছেন:',
     editor: 'সম্পাদক',
     news: 'সংবাদ',
+    featuredNews: 'ফিচার নিউজ',
     trendingTopics: 'ট্রেন্ডিং বিষয়',
     seeAllCategories: 'সব বিভাগ দেখুন',
     recentReviews: 'সাম্প্রতিক পর্যালোচনা',
@@ -692,6 +695,9 @@ export default function Home({ initialData = null }) {
                           <div className="post-info">
                             <h3 className="fs-4"><Link href={`/article/${a.slug}`}>{a.title}</Link></h3>
                             <ul className="align-items-center authar-info d-flex flex-wrap gap-1">
+                              {a.isFeatured && (
+                                <li><span className="post-category post-category-featured mb-0">{t.featuredNews}</span></li>
+                              )}
                               <li><span className="post-category mb-0">{a.category}</span></li>
                               <li>{t.by} <span className="editor-name">{a.author}</span></li>
                               <li>{fmtDate(a.date, locale)}</li>

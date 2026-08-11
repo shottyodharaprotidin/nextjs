@@ -11,8 +11,8 @@ import ImageWithFallback from "@/components/ui/ImageWithFallback";
 const AUTOPLAY_MS = 4000;
 
 const dictionary = {
-  en: { news: 'News', editor: 'Editor', by: 'By' },
-  bn: { news: 'সংবাদ', editor: 'সম্পাদক', by: 'লিখেছেন:' },
+  en: { news: 'News', editor: 'Editor', by: 'By', featured: 'Featured News' },
+  bn: { news: 'সংবাদ', editor: 'সম্পাদক', by: 'লিখেছেন:', featured: 'ফিচার নিউজ' },
 };
 
 const HomeCenterSlider = ({ data = [], isLoading = false }) => {
@@ -117,6 +117,9 @@ const HomeCenterSlider = ({ data = [], isLoading = false }) => {
                   />
                 </Link>
                 <div className="post-text">
+                  {articleData.isFeatured && (
+                    <span className="post-category post-category-featured">{t.featured}</span>
+                  )}
                   <span className="post-category">{category}</span>
                   <h4 className="mb-2">
                     <Link href={`/article/${slug}`}>{title}</Link>
