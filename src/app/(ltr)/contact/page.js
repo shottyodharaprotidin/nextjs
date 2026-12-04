@@ -303,61 +303,6 @@ const page = () => {
                                     </div>
                                 </div>
                                 {/* END OF /. CONTACT INFO */}
-                                {/* START SOCIAL COUNTER TEXT */}
-                                <div className="align-items-center d-flex fs-6 justify-content-center mb-2 text-center social-counter-total">
-                                    <i className="fa-solid fa-heart text-primary me-1" /> {t.joinFollowers}{" "}
-                                    <span className="fw-bold mx-1">{globalSettings?.socialTotalFollowers || 0}</span> {t.followers}
-                                </div>
-                                {/* END OF /. SOCIAL COUNTER TEXT */}
-                                {/* START SOCIAL ICON */}
-                                <div className="social-media-inner">
-                                    <ul className="g-1 row social-media">
-                                        <li className="col-4">
-                                            <a href={globalSettings?.socialRssUrl || '#'} className="rss" target="_blank" rel="noopener noreferrer">
-                                                <i className="fas fa-rss" />
-                                                <div>{globalSettings?.socialRssSubscribers || 0}</div>
-                                                <p>{t.subscribers}</p>
-                                            </a>
-                                        </li>
-                                        <li className="col-4">
-                                            <a href={globalSettings?.socialFacebookUrl || '#'} className="fb" target="_blank" rel="noopener noreferrer">
-                                                <i className="fab fa-facebook-f" />
-                                                <div>{globalSettings?.socialFacebookFans || 0}</div>
-                                                <p>{t.fans}</p>
-                                            </a>
-                                        </li>
-                                        <li className="col-4">
-                                            <a href={globalSettings?.socialInstagramUrl || '#'} className="insta" target="_blank" rel="noopener noreferrer">
-                                                <i className="fab fa-instagram" />
-                                                <div>{globalSettings?.socialInstagramFollowers || 0}</div>
-                                                <p>{t.followers}</p>
-                                            </a>
-                                        </li>
-                                        <li className="col-4">
-                                            <a href={globalSettings?.socialYoutubeUrl || '#'} className="you_tube" target="_blank" rel="noopener noreferrer">
-                                                <i className="fab fa-youtube" />
-                                                <div>{globalSettings?.socialYoutubeSubscribers || 0}</div>
-                                                <p>{t.subscribers}</p>
-                                            </a>
-                                        </li>
-                                        <li className="col-4">
-                                            <a href={globalSettings?.socialTwitterUrl || '#'} className="twitter" target="_blank" rel="noopener noreferrer">
-                                                <i className="fab fa-twitter" />
-                                                <div>{globalSettings?.socialTwitterFollowers || 0}</div>
-                                                <p>{t.followers}</p>
-                                            </a>
-                                        </li>
-                                        <li className="col-4">
-                                            <a href={globalSettings?.socialPinterestUrl || '#'} className="pint" target="_blank" rel="noopener noreferrer">
-                                                <i className="fab fa-pinterest-p" />
-                                                <div>{globalSettings?.socialPinterestFollowers || 0}</div>
-                                                <p>{t.followers}</p>
-                                            </a>
-                                        </li>
-                                    </ul>{" "}
-                                    {/* /.social icon */}
-                                </div>
-                                {/* END OF /. SOCIAL ICON */}
                             </StickyBox>
                         </div>
                     </div>
