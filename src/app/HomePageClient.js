@@ -592,23 +592,14 @@ export default function Home({ initialData = null }) {
                     })}
                   </ul>
                 </div>
-                {/* START NAV TABS */}
-                <div className={`tabs-wrapper ${locale === 'bn' ? 'tabs-wrapper-bn' : 'tabs-wrapper-en'}`}>
-                  <ul className="nav nav-tabs" id="myTab" role="tablist">
-                    <li className="nav-item" role="presentation">
-                      <button className="nav-link border-0 active" id="most-viewed" data-bs-toggle="tab" data-bs-target="#most-viewed-pane" type="button" role="tab" aria-controls="most-viewed-pane" aria-selected="true">
-                        {t.mostRead}
-                      </button>
-                    </li>
-                    <li className="nav-item" role="presentation">
-                      <button className="nav-link border-0" id="popular-news" data-bs-toggle="tab" data-bs-target="#popular-news-pane" type="button" role="tab" aria-controls="popular-news-pane" aria-selected="false">
-                        {t.popularNews}
-                      </button>
-                    </li>
-                  </ul>
-                  <div className="tab-content" id="myTabContent">
-                    <div className="tab-pane fade show active" id="most-viewed-pane" role="tabpanel" aria-labelledby="most-viewed" tabIndex={0}>
-                      <div className="most-viewed">
+                {/* START MOST READ */}
+                <div className="mt-4">
+                  <div className="panel_header">
+                    <h4>
+                      <strong>{t.mostRead}</strong>
+                    </h4>
+                  </div>
+                  <div className="most-viewed">
                         <ul id="most-today" className="content tabs-content">
                           {(displayMostRead.length > 0 ? displayMostRead.slice(0, 5) : Array(5).fill(null)).map((article, i) => {
                             if (!article) return (
@@ -628,33 +619,9 @@ export default function Home({ initialData = null }) {
                             );
                           })}
                         </ul>
-                      </div>
-                    </div>
-                    <div className="tab-pane fade" id="popular-news-pane" role="tabpanel" aria-labelledby="popular-news" tabIndex={0}>
-                      <div className="popular-news">
-                        {(displayPopularNews.length > 0 ? displayPopularNews.slice(0, 5) : []).map((article, i) => {
-                          const a = getArt(article, locale);
-                          return (
-                            <div key={a.id || `pn-${i}`} className="p-post">
-                              <h4><Link href={`/article/${a.slug}`}>{a.title}</Link></h4>
-                              <ul className="authar-info d-flex flex-wrap justify-content-center">
-                                <li className="date"><i className="ti ti ti-timer" /> {fmtDate(a.date, locale)}</li>
-                              </ul>
-                              {a.rating > 0 && (
-                              <div className="reatting-2">
-                                {[1,2,3,4,5].map(star => (
-                                  <i key={star} className={`fas ${a.rating >= star ? 'fa-star' : a.rating >= star - 0.5 ? 'fa-star-half-alt' : 'far fa-star'}`} />
-                                ))}
-                              </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
                   </div>
                 </div>
-                {/* END OF /. NAV TABS */}
+                {/* END OF /. MOST READ */}
               </div>
             </div>
             <div className="col-sm-7 col-md-8 col-xl-6 border-start border-end main-content">
@@ -848,6 +815,30 @@ export default function Home({ initialData = null }) {
                   </div>
                 </div>
                 {/* END OF /. LATEST REVIEWS */}
+                {/* START POPULAR NEWS */}
+                {displayPopularNews.length > 0 && (
+                <div className="panel_inner review-inner popular-news-panel">
+                  <div className="panel_header">
+                    <h4><strong>{t.popularNews}</strong></h4>
+                  </div>
+                  <div className="panel_body">
+                    <div className="popular-news">
+                      {displayPopularNews.slice(0, 5).map((article, i) => {
+                        const a = getArt(article, locale);
+                        return (
+                          <div key={a.id || `pn-${i}`} className="p-post">
+                            <h4><Link href={`/article/${a.slug}`}>{a.title}</Link></h4>
+                            <ul className="authar-info d-flex flex-wrap justify-content-center">
+                              <li className="date"><i className="ti ti ti-timer" /> {fmtDate(a.date, locale)}</li>
+                            </ul>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+                )}
+                {/* END OF /. POPULAR NEWS */}
               </div>
             </div>
             {/* END OF /. SIDE CONTENT */}
