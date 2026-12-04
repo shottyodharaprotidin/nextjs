@@ -1,4 +1,9 @@
+// Public Strapi origin: used for anything the browser loads (media URLs).
 const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || 'https://app.shottyodharaprotidin.com';
+// Server-side API calls go straight to Strapi when STRAPI_URL is set (in Docker:
+// http://strapi:1337), skipping the Cloudflare round trip (~4x faster). Not
+// exposed to the browser, so client code falls back to the public URL.
+const STRAPI_SERVER_URL = process.env.STRAPI_URL || STRAPI_URL;
 const SERVER_API_TOKEN = process.env.STRAPI_API_TOKEN;
 const DEFAULT_TIMEOUT_MS = Number(process.env.NEXT_PUBLIC_API_TIMEOUT_MS || 8000);
 const DEFAULT_REVALIDATE_SECONDS = Number(process.env.NEXT_PUBLIC_STRAPI_REVALIDATE_SECONDS || 120);
@@ -57,7 +62,7 @@ export async function fetchAPI(path, options = {}) {
     : null;
 
   const requestUrl = isServer
-    ? `${STRAPI_URL}/api${path}`
+    ? `${STRAPI_SERVER_URL}/api${path}`
     : `/api/strapi${path}`;
 
   const requestMethod = String(fetchOptions.method || 'GET').toUpperCase();
