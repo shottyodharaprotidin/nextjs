@@ -706,57 +706,6 @@ export default function Home({ initialData = null }) {
             {/* START SIDE CONTENT */}
             <div className={`col-sm-5 col-md-4 col-xl-3 rightSidebar ${locale === 'bn' ? 'rightSidebar-locale-bn' : 'rightSidebar-locale-en'}`}>
               <div>
-                {/* START TRENDING TOPICS */}
-                <div className="panel_inner review-inner">
-                  <div className="panel_header">
-                    <h4><strong>{t.trendingTopics}</strong></h4>
-                  </div>
-                  <div className="panel_body">
-                    {(() => {
-                      const sourceCategories = trendingCategories.length > 0
-                        ? trendingCategories
-                        : (loading ? Array(5).fill(null) : []);
-                      const displayCategories = showAllCategories ? sourceCategories : sourceCategories.slice(0, 5);
-                      
-                      return (
-                        <>
-                          {displayCategories.map((cat, i) => {
-                            const catData = cat?.attributes || cat;
-                            const slug = catData?.slug || '#';
-                            const name = catData?.name || '...';
-                            const rawImage = getStrapiMedia(catData?.featuredImage, null);
-                            const hasImage = !!rawImage;
-                            return (
-                              <div
-                                key={cat?.id || `tt-${i}`}
-                                className={`text-center mb-2 position-relative overflow-hidden p-3${hasImage ? ' card-bg-scale bg-dark-overlay bg-img' : ' trending-cat-fallback'}`}
-                                data-image-src={hasImage ? rawImage : undefined}
-                              >
-                                <Link href={slug !== '#' ? `/${slug}` : '#'} className="btn-link fs-5 fw-bold stretched-link text-decoration-none trending-cat-link">
-                                  {name}
-                                </Link>
-                              </div>
-                            );
-                          })}
-                          
-                          {!showAllCategories && sourceCategories.length > 5 && (
-                            <div className="text-center mt-3">
-                              <span
-                                role="button"
-                                onClick={() => setShowAllCategories(true)}
-                                className={`text-primary-hover see-all-categories-link ${locale === 'bn' ? 'see-all-categories-link-bn' : ''}`}
-                                style={{ cursor: 'pointer' }}
-                              >
-                                <u>{t.seeAllCategories}</u>
-                              </span>
-                            </div>
-                          )}
-                        </>
-                      );
-                    })()}
-                  </div>
-                </div>
-                {/* END OF /. TRENDING TOPICS */}
                 {/* START LATEST REVIEWS */}
                 <div className="panel_inner review-inner recent-reviews-panel">
                   <div className="panel_header">
@@ -815,6 +764,57 @@ export default function Home({ initialData = null }) {
                   </div>
                 </div>
                 {/* END OF /. LATEST REVIEWS */}
+                {/* START TRENDING TOPICS */}
+                <div className="panel_inner review-inner">
+                  <div className="panel_header">
+                    <h4><strong>{t.trendingTopics}</strong></h4>
+                  </div>
+                  <div className="panel_body">
+                    {(() => {
+                      const sourceCategories = trendingCategories.length > 0
+                        ? trendingCategories
+                        : (loading ? Array(5).fill(null) : []);
+                      const displayCategories = showAllCategories ? sourceCategories : sourceCategories.slice(0, 5);
+                      
+                      return (
+                        <>
+                          {displayCategories.map((cat, i) => {
+                            const catData = cat?.attributes || cat;
+                            const slug = catData?.slug || '#';
+                            const name = catData?.name || '...';
+                            const rawImage = getStrapiMedia(catData?.featuredImage, null);
+                            const hasImage = !!rawImage;
+                            return (
+                              <div
+                                key={cat?.id || `tt-${i}`}
+                                className={`text-center mb-2 position-relative overflow-hidden p-3${hasImage ? ' card-bg-scale bg-dark-overlay bg-img' : ' trending-cat-fallback'}`}
+                                data-image-src={hasImage ? rawImage : undefined}
+                              >
+                                <Link href={slug !== '#' ? `/${slug}` : '#'} className="btn-link fs-5 fw-bold stretched-link text-decoration-none trending-cat-link">
+                                  {name}
+                                </Link>
+                              </div>
+                            );
+                          })}
+                          
+                          {!showAllCategories && sourceCategories.length > 5 && (
+                            <div className="text-center mt-3">
+                              <span
+                                role="button"
+                                onClick={() => setShowAllCategories(true)}
+                                className={`text-primary-hover see-all-categories-link ${locale === 'bn' ? 'see-all-categories-link-bn' : ''}`}
+                                style={{ cursor: 'pointer' }}
+                              >
+                                <u>{t.seeAllCategories}</u>
+                              </span>
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
+                  </div>
+                </div>
+                {/* END OF /. TRENDING TOPICS */}
                 {/* START POPULAR NEWS */}
                 {displayPopularNews.length > 0 && (
                 <div className="panel_inner review-inner popular-news-panel">
