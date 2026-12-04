@@ -110,6 +110,8 @@ export async function getRelatedArticles(categorySlug, currentArticleId, limit =
         'filters[id][$ne]': currentArticleId,
         'populate': 'cover',
         'pagination[limit]': limit,
+        // Fixed-size lists never read meta.pagination.total; skip Strapi's extra COUNT query.
+        'pagination[withCount]': 'false',
         'sort': 'publishedAt:desc',
         'locale': strapiLocale
     });
@@ -135,6 +137,8 @@ function createSectionFetcher(flagName, defaultLimit = 10) {
         'populate[1]': 'author',
         'populate[2]': 'category',
         'pagination[limit]': limit,
+        // Fixed-size lists never read meta.pagination.total; skip Strapi's extra COUNT query.
+        'pagination[withCount]': 'false',
         'sort': 'createdAt:desc',
         'locale': strapiLocale,
       });
@@ -214,6 +218,8 @@ function createCategorySectionFetcher(flagName, defaultLimit = 10) {
         'populate[1]': 'author',
         'populate[2]': 'category',
         'pagination[limit]': limit,
+        // Fixed-size lists never read meta.pagination.total; skip Strapi's extra COUNT query.
+        'pagination[withCount]': 'false',
         'sort': 'createdAt:desc',
         'locale': strapiLocale,
       });
@@ -238,6 +244,8 @@ export async function getArticlesByCategorySlug(categorySlug, limit = 20, locale
     'populate[1]': 'category',
     'populate[2]': 'author',
     'pagination[limit]': limit,
+    // Fixed-size lists never read meta.pagination.total; skip Strapi's extra COUNT query.
+    'pagination[withCount]': 'false',
     'sort': 'publishedAt:desc',
     'locale': strapiLocale,
   });
@@ -253,6 +261,8 @@ export async function getArticlesByCategory(categorySlug, limit = 10, locale = '
     'populate[1]': 'author',
     'populate[2]': 'category',
     'pagination[limit]': limit,
+    // Fixed-size lists never read meta.pagination.total; skip Strapi's extra COUNT query.
+    'pagination[withCount]': 'false',
     'sort': 'createdAt:desc',
     'locale': strapiLocale,
   });
@@ -320,6 +330,8 @@ function createTagSectionFetcher(flagName, defaultLimit = 10) {
         'populate[1]': 'author',
         'populate[2]': 'category',
         'pagination[limit]': limit,
+        // Fixed-size lists never read meta.pagination.total; skip Strapi's extra COUNT query.
+        'pagination[withCount]': 'false',
         'sort': 'createdAt:desc',
         'locale': strapiLocale,
       });
