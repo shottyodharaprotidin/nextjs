@@ -14,6 +14,7 @@ import { useTranslations } from '@/lib/translations';
 import StrapiBlocks from '@/components/article/strapi-blocks';
 import SocialShare from '@/components/article/social-share';
 import ArticlePrintView, { PrintButton } from '@/components/article/article-print';
+import './article-mobile.css';
 import { getMostViewedArticles, getPopularArticles } from '@/services/articleService';
 import { getGlobalSettings, getAdsManagement } from '@/services/globalService';
 
