@@ -602,7 +602,7 @@ export default function Home({ initialData = null }) {
                   </div>
                   <div className="most-viewed">
                         <ul id="most-today" className="content tabs-content">
-                          {(displayMostRead.length > 0 ? displayMostRead.slice(0, 5) : Array(5).fill(null)).map((article, i) => {
+                          {(displayMostRead.length > 0 ? displayMostRead.slice(0, 3) : Array(3).fill(null)).map((article, i) => {
                             if (!article) return (
                               <li key={`mv-sk-${i}`}>
                                 <span className="count">{String(i + 1).padStart(2, '0')}</span>
@@ -824,7 +824,7 @@ export default function Home({ initialData = null }) {
                   </div>
                   <div className="panel_body">
                     <div className="popular-news">
-                      {displayPopularNews.slice(0, 5).map((article, i) => {
+                      {displayPopularNews.slice(0, 3).map((article, i) => {
                         const a = getArt(article, locale);
                         return (
                           <div key={a.id || `pn-${i}`} className="p-post">
