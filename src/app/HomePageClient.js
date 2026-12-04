@@ -9,6 +9,7 @@ import NewsTicker from "@/components/ltr/news-ticker-carousal/page";
 import useRemoveBodyClass from "@/components/ltr/useEffect-hook/useEffect-hook";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import "./home-sidebar-lists.css";
 import { getTopNewsArticles, getHeadlineArticles, getTopSliderArticles, getMiddleSliderArticles, getMostReadArticles, getPopularNewsArticles, getTechInnovationArticles, getEditorChoiceArticles, getRecentPostArticles, getLatestArticles, selectRecentReviewArticles } from "@/services/articleService";
 import { getYoutubeVideos, getActivePoll } from "@/services/mediaService";
 import { getGlobalSettings, getTags, getTrendingCategories, getSidebarCategories, getAdsManagement } from "@/services/globalService";
@@ -593,7 +594,7 @@ export default function Home({ initialData = null }) {
                   </ul>
                 </div>
                 {/* START MOST READ */}
-                <div className="mt-4">
+                <div className={`mt-4 home-most-read home-most-read-${locale === "en" ? "en" : "bn"}`}>
                   <div className="panel_header">
                     <h4>
                       <strong>{t.mostRead}</strong>
@@ -817,7 +818,7 @@ export default function Home({ initialData = null }) {
                 {/* END OF /. TRENDING TOPICS */}
                 {/* START POPULAR NEWS */}
                 {displayPopularNews.length > 0 && (
-                <div className="panel_inner review-inner popular-news-panel">
+                <div className={`panel_inner review-inner popular-news-panel popular-news-panel-${locale === "en" ? "en" : "bn"}`}>
                   <div className="panel_header">
                     <h4><strong>{t.popularNews}</strong></h4>
                   </div>

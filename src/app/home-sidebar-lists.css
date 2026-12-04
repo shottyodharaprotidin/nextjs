@@ -1,0 +1,135 @@
+/* Home page: standalone "Most Read" (left) and "Popular News" (right) panels.
+   These used to live inside a tab widget whose styles were scoped to
+   .tabs-wrapper-bn / .tabs-wrapper-en; these rules replace them for the
+   separate panels. Scoped by locale class on the panel itself. */
+
+/* ---------- Most Read (left sidebar) ---------- */
+.home-most-read .most-viewed {
+    padding: 0;
+}
+
+.home-most-read .most-viewed .content li {
+    display: flex;
+    align-items: flex-start;
+    padding: 16px 0 !important;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.home-most-read .most-viewed .content li:last-child {
+    border-bottom: 0;
+}
+
+.home-most-read .most-viewed .content li .count {
+    float: none;
+    flex: 0 0 52px;
+    width: 52px !important;
+    padding: 0 12px 0 0 !important;
+    font-size: 36px !important;
+    line-height: 1 !important;
+    font-weight: 400 !important;
+    font-style: italic;
+    color: #b0b4bf;
+    text-align: left;
+}
+
+.home-most-read .most-viewed .content li .text {
+    float: none;
+    flex: 1 1 auto;
+    width: auto !important;
+    padding-left: 14px !important;
+    border-left: 1px solid rgba(153, 158, 173, 0.7);
+    font-weight: 400 !important;
+    text-align: left;
+}
+
+.home-most-read .most-viewed .content li .text a {
+    font-weight: 400 !important;
+}
+
+.home-most-read-bn .most-viewed .content li .text,
+.home-most-read-bn .most-viewed .content li .text a {
+    font-size: 19px !important;
+    line-height: 1.5 !important;
+}
+
+.home-most-read-en .most-viewed .content li .text,
+.home-most-read-en .most-viewed .content li .text a {
+    font-size: 15px !important;
+    line-height: 1.45 !important;
+}
+
+/* ---------- Popular News (right sidebar) ---------- */
+.popular-news-panel .panel_body {
+    padding-top: 0;
+}
+
+.popular-news-panel .popular-news {
+    padding: 0;
+    text-align: left;
+}
+
+.popular-news-panel .p-post {
+    padding: 14px 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.popular-news-panel .p-post:last-child {
+    border-bottom: 0;
+    padding-bottom: 4px;
+}
+
+.popular-news-panel .p-post h4,
+.popular-news-panel .p-post h4 a {
+    margin: 0 0 6px;
+    font-weight: 400 !important;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.popular-news-panel-bn .p-post h4,
+.popular-news-panel-bn .p-post h4 a {
+    font-size: 20px !important;
+    line-height: 1.5 !important;
+}
+
+.popular-news-panel-en .p-post h4,
+.popular-news-panel-en .p-post h4 a {
+    font-size: 15px !important;
+    line-height: 1.45 !important;
+}
+
+.popular-news-panel .p-post .authar-info {
+    display: flex;
+    justify-content: flex-start !important;
+    margin: 0;
+    padding: 0;
+}
+
+.popular-news-panel .p-post .authar-info li {
+    font-size: 13px !important;
+    line-height: 1.35;
+    color: #9da3af;
+    font-weight: 600;
+}
+
+/* Tablet widths: narrower columns, slightly smaller type */
+@media (min-width: 768px) and (max-width: 1199px) {
+    .home-most-read-bn .most-viewed .content li .text,
+    .home-most-read-bn .most-viewed .content li .text a,
+    .popular-news-panel-bn .p-post h4,
+    .popular-news-panel-bn .p-post h4 a {
+        font-size: 17px !important;
+    }
+
+    .home-most-read .most-viewed .content li .count {
+        flex-basis: 44px;
+        width: 44px !important;
+        font-size: 28px !important;
+    }
+}
+
+/* Dark theme */
+[data-theme=skin-dark] .home-most-read .most-viewed .content li,
+[data-theme=skin-dark] .popular-news-panel .p-post {
+    border-color: rgba(255, 255, 255, 0.12);
+}
