@@ -499,7 +499,7 @@ export default function Home({ initialData = null }) {
                     );
                   })}
                   {displayFeatured.length > 2 && (() => {
-                    const a = getArt(displayFeatured[2]);
+                    const a = getArt(displayFeatured[2], locale);
                     return (
                       <div className="col-md-12 col-sm-12 d-md-block d-none thm-padding">
                         <div className="slider-post post-height-4">
@@ -632,7 +632,7 @@ export default function Home({ initialData = null }) {
                   {/* post body */}
                   <div className="post-body py-0">
                     {displayPopular.length > 0 && (() => {
-                      const a = getArt(displayPopular[0]);
+                      const a = getArt(displayPopular[0], locale);
                       return (
                         <article>
                           <figure>
@@ -714,7 +714,7 @@ export default function Home({ initialData = null }) {
                   </div>
                   <div className="panel_body">
                     {displayReviews.length > 0 && (() => {
-                      const a = getArt(displayReviews[0]);
+                      const a = getArt(displayReviews[0], locale);
                       return (
                         <div className="more-post">
                           <Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'} className="news-image">
@@ -739,7 +739,7 @@ export default function Home({ initialData = null }) {
                     })()}
                     <div className="mt-4 news-list">
                       {(displayReviews.length > 1 ? displayReviews.slice(1, 4) : []).map((article, i) => {
-                        const a = getArt(article);
+                        const a = getArt(article, locale);
                         return (
                           <div key={a.id || `rv-${i}`} className={`news-list-item p-0 ${i < 2 ? 'mb-4' : ''}`}>
                             <div className="img-wrapper">
@@ -874,7 +874,7 @@ export default function Home({ initialData = null }) {
                     </div>
                     <div className="panel_body">
                       {displayTech.length > 0 && (() => {
-                        const a = getArt(displayTech[0]);
+                        const a = getArt(displayTech[0], locale);
                         return (
                           <div className="border-bottom">
                             <Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'} className="d-block mb-3">
@@ -890,7 +890,7 @@ export default function Home({ initialData = null }) {
                         );
                       })()}
                       {(displayTech.length > 1 ? displayTech.slice(1, 4) : []).map((article, i) => {
-                        const a = getArt(article);
+                        const a = getArt(article, locale);
                         return (
                           <div key={a.id || `tech-${i}`} className={`${i < 2 ? 'border-bottom ' : ''}${i === 2 ? 'pb-0 ' : ''}py-3`}>
                             <h6 className="posts-title"><Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'}>{a.title}</Link></h6>
@@ -910,7 +910,7 @@ export default function Home({ initialData = null }) {
                     </div>
                     <div className="panel_body">
                       {displayEditor.length > 0 && (() => {
-                        const a = getArt(displayEditor[0]);
+                        const a = getArt(displayEditor[0], locale);
                         return (
                           <div className="border-bottom">
                             <Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'} className="d-block mb-3">
@@ -926,7 +926,7 @@ export default function Home({ initialData = null }) {
                         );
                       })()}
                       {(displayEditor.length > 1 ? displayEditor.slice(1, 4) : []).map((article, i) => {
-                        const a = getArt(article);
+                        const a = getArt(article, locale);
                         return (
                           <div key={a.id || `ep-${i}`} className={`${i < 2 ? 'border-bottom ' : ''}${i === 2 ? 'pb-0 ' : ''}py-3`}>
                             <h6 className="posts-title"><Link href={a.slug !== '#' ? `/article/${a.slug}` : '#'}>{a.title}</Link></h6>
@@ -952,7 +952,7 @@ export default function Home({ initialData = null }) {
                     {/* post body */}
                     <div className="post-body">
                       {(displayLatest.length > 0 ? displayLatest.slice((currentPage - 1) * RECENT_ARTICLES_PAGE_SIZE, currentPage * RECENT_ARTICLES_PAGE_SIZE) : []).map((article, i) => {
-                        const a = getArt(article);
+                        const a = getArt(article, locale);
                         return (
                           <div key={a.id || `la-${i}`} className="news-list-item articles-list">
                             <div className="img-wrapper">

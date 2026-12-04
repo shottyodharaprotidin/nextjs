@@ -339,7 +339,7 @@ const CategoryPage = ({ initialData = null, slug = '', page = 1 }) => {
                                                 {popularNews.map((article) => {
                                                     const a = getAttr(article);
                                                     const s = a.slug || article?.id || '#';
-                                                    const date = formatDate(a.publishedAt || a.createdAt);
+                                                    const date = formatDate(a.publishedAt || a.createdAt, locale);
                                                     return (
                                                         <div className="p-post" key={article.id}>
                                                             <h4><Link href={`/article/${s}`}>{a.title}</Link></h4>

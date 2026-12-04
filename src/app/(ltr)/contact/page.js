@@ -84,7 +84,7 @@ const page = () => {
     const [contactData, setContactData] = useState(null);
 
     useEffect(() => {
-        getGlobalSettings('bn').then(res => {
+        getGlobalSettings(locale).then(res => {
             const data = res?.data?.attributes || res?.data || null;
             setGlobalSettings(data);
         }).catch(err => console.error(err));
