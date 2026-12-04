@@ -1,5 +1,6 @@
 
 import { fetchAPI, getStrapiLocale } from '@/lib/strapi';
+import { CATEGORY_FIELDS_QUERY } from '@/services/categoryService';
 
 export async function getGlobalSettings(locale = 'bn') {
   const strapiLocale = getStrapiLocale(locale);
@@ -20,7 +21,7 @@ export async function getAuthors(locale = 'bn') {
 export async function getTrendingCategories(limit = 5, locale = 'bn') {
   const strapiLocale = getStrapiLocale(locale);
   try {
-      return await fetchAPI(`/categories?populate=*&filters[isTrending][$eq]=true&sort=sortOrder:asc,name:asc&pagination[limit]=${limit}&locale=${strapiLocale}`, { silent: true });
+      return await fetchAPI(`/categories?${CATEGORY_FIELDS_QUERY}&filters[isTrending][$eq]=true&sort=sortOrder:asc,name:asc&pagination[limit]=${limit}&locale=${strapiLocale}`, { silent: true });
   } catch {
       return { data: [] };
   }
@@ -29,7 +30,7 @@ export async function getTrendingCategories(limit = 5, locale = 'bn') {
 export async function getSidebarCategories(limit = 10, locale = 'bn') {
   const strapiLocale = getStrapiLocale(locale);
   try {
-      return await fetchAPI(`/categories?populate=*&filters[isSidebar][$eq]=true&pagination[limit]=${limit}&locale=${strapiLocale}`, { silent: true });
+      return await fetchAPI(`/categories?${CATEGORY_FIELDS_QUERY}&filters[isSidebar][$eq]=true&pagination[limit]=${limit}&locale=${strapiLocale}`, { silent: true });
   } catch {
       return { data: [] };
   }
@@ -38,7 +39,7 @@ export async function getSidebarCategories(limit = 10, locale = 'bn') {
 export async function getCategories(limit = 10, locale = 'bn') {
   const strapiLocale = getStrapiLocale(locale);
   try {
-      return await fetchAPI(`/categories?populate=*&pagination[limit]=${limit}&locale=${strapiLocale}`, { silent: true });
+      return await fetchAPI(`/categories?${CATEGORY_FIELDS_QUERY}&pagination[limit]=${limit}&locale=${strapiLocale}`, { silent: true });
   } catch {
       return { data: [] };
   }

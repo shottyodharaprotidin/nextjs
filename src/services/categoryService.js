@@ -1,11 +1,28 @@
 ﻿
 import { fetchAPI, getStrapiLocale } from '@/lib/strapi';
 
+// Category fields the site actually renders. Never use populate=* on categories:
+// it pulls the `articles` relation — every article in the category with full
+// content — which made the trending-categories response alone ~6.8 MB and the
+// home page HTML ~8.7 MB.
+export const CATEGORY_FIELDS_QUERY = [
+  'fields[0]=name',
+  'fields[1]=slug',
+  'fields[2]=description',
+  'fields[3]=sortOrder',
+  'fields[4]=isTrending',
+  'fields[5]=isSidebar',
+  'fields[6]=showInMenu',
+  'populate[featuredImage][fields][0]=url',
+  'populate[featuredImage][fields][1]=alternativeText',
+  'populate[featuredImage][fields][2]=formats',
+].join('&');
+
 // Get all categories (for navigation menu)
 export async function getAllCategories(locale = 'bn') {
   const strapiLocale = getStrapiLocale(locale);
   try {
-    return await fetchAPI(`/categories?populate=*&locale=${strapiLocale}&sort=name:asc`);
+    return await fetchAPI(`/categories?${CATEGORY_FIELDS_QUERY}&locale=${strapiLocale}&sort=name:asc`);
   } catch (error) {
     console.warn('Error fetching all categories:', error);
     return { data: [] };
@@ -14,12 +31,12 @@ export async function getAllCategories(locale = 'bn') {
 
 export async function getCategories(locale = 'bn') {
   const strapiLocale = getStrapiLocale(locale);
-  return await fetchAPI(`/categories?populate=*&locale=${strapiLocale}`);
+  return await fetchAPI(`/categories?${CATEGORY_FIELDS_QUERY}&locale=${strapiLocale}`);
 }
 
 export async function getCategoryBySlug(slug, locale = 'bn') {
   const strapiLocale = getStrapiLocale(locale);
-  const data = await fetchAPI(`/categories?populate=*&filters[slug][$eq]=${encodeURIComponent(slug)}&locale=${strapiLocale}`);
+  const data = await fetchAPI(`/categories?${CATEGORY_FIELDS_QUERY}&filters[slug][$eq]=${encodeURIComponent(slug)}&locale=${strapiLocale}`);
   return data?.data?.[0] || null;
 }
 
