@@ -13,6 +13,7 @@ import { getStrapiMedia, formatDate } from '@/lib/strapi';
 import { useTranslations } from '@/lib/translations';
 import StrapiBlocks from '@/components/article/strapi-blocks';
 import SocialShare from '@/components/article/social-share';
+import ArticlePrintView, { PrintButton } from '@/components/article/article-print';
 import { getMostViewedArticles, getPopularArticles } from '@/services/articleService';
 import { getGlobalSettings, getAdsManagement } from '@/services/globalService';
 
@@ -138,6 +139,7 @@ const ClientArticleDetail = ({ article, mostViewed = [], popularNews = [], globa
                       <span className="meta-item author">{t('by')} {authorName}</span>
                       <span className="meta-separator">|</span>
                       <span className="meta-item date">{formatDate(publishedAt, locale)}</span>
+                      <PrintButton locale={locale} />
                     </div>
 
                     {videoEmbedUrl && (
@@ -199,6 +201,8 @@ const ClientArticleDetail = ({ article, mostViewed = [], popularNews = [], globa
         </div>
       </main>
       {/* *** END OF /. PAGE MAIN CONTENT *** */}
+      {/* Print-only evidence copy (hidden on screen, see article-print.css) */}
+      <ArticlePrintView article={article} locale={locale} siteName={gs?.siteName} />
     </Layout>
   );
 };
