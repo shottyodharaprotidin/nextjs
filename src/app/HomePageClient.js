@@ -168,26 +168,6 @@ export default function Home({ initialData = null }) {
   const encodedShareUrl = encodeURIComponent(shareBaseUrl);
   const encodedShareText = encodeURIComponent(shareText);
 
-  const toCount = (value) => {
-    if (value === null || value === undefined) return 0;
-    if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
-    const normalized = String(value).replace(/,/g, '').trim();
-    const parsed = Number(normalized);
-    return Number.isFinite(parsed) ? parsed : 0;
-  };
-
-  const socialCounts = {
-    rss: toCount(globalSettings?.socialRssSubscribers),
-    facebook: toCount(globalSettings?.socialFacebookFans),
-    instagram: toCount(globalSettings?.socialInstagramFollowers),
-    youtube: toCount(globalSettings?.socialYoutubeSubscribers),
-    twitter: toCount(globalSettings?.socialTwitterFollowers),
-    pinterest: toCount(globalSettings?.socialPinterestFollowers),
-  };
-
-  const calculatedSocialTotal = socialCounts.rss + socialCounts.facebook + socialCounts.instagram + socialCounts.youtube + socialCounts.twitter + socialCounts.pinterest;
-  const socialTotalFollowers = calculatedSocialTotal > 0 ? calculatedSocialTotal : toCount(globalSettings?.socialTotalFollowers);
-
   const openPopup = (url) => {
     if (typeof window === 'undefined') return;
     window.open(url, '_blank', 'noopener,noreferrer,width=700,height=560');
@@ -759,63 +739,6 @@ export default function Home({ initialData = null }) {
             {/* START SIDE CONTENT */}
             <div className={`col-sm-5 col-md-4 col-xl-3 rightSidebar ${locale === 'bn' ? 'rightSidebar-locale-bn' : 'rightSidebar-locale-en'}`}>
               <div>
-                <div className="d-none d-md-block">
-                  {/* START SOCIAL COUNTER TEXT */}
-                  <div className="align-items-center d-flex fs-6 justify-content-center mb-1 text-center social-counter-total">
-                    <i className="fa-solid fa-heart text-primary me-1" /> {t.socialJoin}{" "}
-                    <span className="fw-bold mx-1">{socialTotalFollowers}</span> {t.socialFollowers}
-                  </div>
-                  {/* END OF /. SOCIAL COUNTER TEXT */}
-                  {/* START SOCIAL ICON */}
-                  <div className="social-media-inner">
-                    <ul className="g-1 row social-media">
-                      <li className="col-4">
-                        <a href={globalSettings?.socialRssUrl || '#'} className="rss" target="_blank">
-                          <i className="fas fa-rss" />
-                          <div>{socialCounts.rss}</div>
-                          <p className="follower-label-text">{t.socialSubscribers}</p>
-                        </a>
-                      </li>
-                      <li className="col-4">
-                        <a href={globalSettings?.socialFacebookUrl || '#'} className="fb" target="_blank">
-                          <i className="fab fa-facebook-f" />
-                          <div>{socialCounts.facebook}</div>
-                          <p className="follower-label-text">{t.socialFans}</p>
-                        </a>
-                      </li>
-                      <li className="col-4">
-                        <a href={globalSettings?.socialInstagramUrl || '#'} className="insta" target="_blank">
-                          <i className="fab fa-instagram" />
-                          <div>{socialCounts.instagram}</div>
-                          <p className="follower-label-text">{t.socialFollowers}</p>
-                        </a>
-                      </li>
-                      <li className="col-4">
-                        <a href={globalSettings?.socialYoutubeUrl || '#'} className="you_tube" target="_blank">
-                          <i className="fab fa-youtube" />
-                          <div>{socialCounts.youtube}</div>
-                          <p className="follower-label-text">{t.socialSubscribers}</p>
-                        </a>
-                      </li>
-                      <li className="col-4">
-                        <a href={globalSettings?.socialTwitterUrl || '#'} className="twitter" target="_blank">
-                          <i className="fab fa-twitter" />
-                          <div>{socialCounts.twitter}</div>
-                          <p className="follower-label-text">{t.socialFollowers}</p>
-                        </a>
-                      </li>
-                      <li className="col-4">
-                        <a href={globalSettings?.socialPinterestUrl || '#'} className="pint" target="_blank">
-                          <i className="fab fa-pinterest-p" />
-                          <div>{socialCounts.pinterest}</div>
-                          <p className="follower-label-text">{t.socialFollowers}</p>
-                        </a>
-                      </li>
-                    </ul>{" "}
-                    {/* /.social icon */}
-                  </div>
-                  {/* END OF /. SOCIAL ICON */}
-                </div>
                 {/* START TRENDING TOPICS */}
                 <div className="panel_inner review-inner">
                   <div className="panel_header">
@@ -1297,65 +1220,6 @@ export default function Home({ initialData = null }) {
                   </div>
                   {/* END OF /. ARCHIVE */}
 
-                  {/* START MOBILE-ONLY SOCIAL WIDGET (BELOW CALENDAR) */}
-                  <div className="d-block d-md-none mt-3 mb-4">
-                    {/* START SOCIAL COUNTER TEXT */}
-                    <div className="align-items-center d-flex fs-6 justify-content-center mb-1 text-center social-counter-total">
-                      <i className="fa-solid fa-heart text-primary me-1" /> {t.socialJoin}{" "}
-                      <span className="fw-bold mx-1">{socialTotalFollowers}</span> {t.socialFollowers}
-                    </div>
-                    {/* END OF /. SOCIAL COUNTER TEXT */}
-                    {/* START SOCIAL ICON */}
-                    <div className="social-media-inner">
-                      <ul className="g-1 row social-media">
-                        <li className="col-4">
-                          <a href={globalSettings?.socialRssUrl || '#'} className="rss" target="_blank">
-                            <i className="fas fa-rss" />
-                            <div>{socialCounts.rss}</div>
-                            <p className="follower-label-text">{t.socialSubscribers}</p>
-                          </a>
-                        </li>
-                        <li className="col-4">
-                          <a href={globalSettings?.socialFacebookUrl || '#'} className="fb" target="_blank">
-                            <i className="fab fa-facebook-f" />
-                            <div>{socialCounts.facebook}</div>
-                            <p className="follower-label-text">{t.socialFans}</p>
-                          </a>
-                        </li>
-                        <li className="col-4">
-                          <a href={globalSettings?.socialInstagramUrl || '#'} className="insta" target="_blank">
-                            <i className="fab fa-instagram" />
-                            <div>{socialCounts.instagram}</div>
-                            <p className="follower-label-text">{t.socialFollowers}</p>
-                          </a>
-                        </li>
-                        <li className="col-4">
-                          <a href={globalSettings?.socialYoutubeUrl || '#'} className="you_tube" target="_blank">
-                            <i className="fab fa-youtube" />
-                            <div>{socialCounts.youtube}</div>
-                            <p className="follower-label-text">{t.socialSubscribers}</p>
-                          </a>
-                        </li>
-                        <li className="col-4">
-                          <a href={globalSettings?.socialTwitterUrl || '#'} className="twitter" target="_blank">
-                            <i className="fab fa-twitter" />
-                            <div>{socialCounts.twitter}</div>
-                            <p className="follower-label-text">{t.socialFollowers}</p>
-                          </a>
-                        </li>
-                        <li className="col-4">
-                          <a href={globalSettings?.socialPinterestUrl || '#'} className="pint" target="_blank">
-                            <i className="fab fa-pinterest-p" />
-                            <div>{socialCounts.pinterest}</div>
-                            <p className="follower-label-text">{t.socialFollowers}</p>
-                          </a>
-                        </li>
-                      </ul>{" "}
-                      {/* /.social icon */}
-                    </div>
-                    {/* END OF /. SOCIAL ICON */}
-                  </div>
-                  {/* END OF /. MOBILE-ONLY SOCIAL WIDGET */}
                   {/* START POLL WIDGET */}
                   <PollWidget data={pollData} isLoading={false} />
                   {/* END OF /. POLL WIDGET */}
