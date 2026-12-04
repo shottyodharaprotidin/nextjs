@@ -13,7 +13,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import StrapiBlocks from "@/components/article/strapi-blocks";
-import { getStrapiMedia, SITE_URL } from "@/lib/strapi";
+import { getStrapiMedia, SITE_URL, toBengaliNumber } from "@/lib/strapi";
 import { useHeaderData } from "@/lib/HeaderDataContext";
 import "./article-print.css";
 
@@ -54,22 +54,30 @@ const LABELS = {
 
 const getLabels = (locale) => (locale === "en" ? LABELS.en : LABELS.bn);
 
-// Full date and time in Bangladesh time, e.g. "শুক্রবার, ৪ ডিসেম্বর, ২০২৬, ৫:৩০ PM (GMT+6)"
+// Full date and 24-hour time in Bangladesh time, e.g.
+//   bn: "শুক্রবার, ৪ ডিসেম্বর, ২০২৬ — সময় ১৭:০৬ (GMT+6)"
+//   en: "Friday, 4 December 2026 — 17:06 (GMT+6)"
 function formatDateTime(value, locale) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  const formatted = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "bn-BD", {
+  const intlLocale = locale === "en" ? "en-GB" : "bn-BD";
+  const day = new Intl.DateTimeFormat(intlLocale, {
     weekday: "long",
     year: "numeric",
     month: "long",
     day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
     timeZone: "Asia/Dhaka",
   }).format(date);
-  return `${formatted} (GMT+6)`;
+  const time = new Intl.DateTimeFormat(intlLocale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: "Asia/Dhaka",
+  }).format(date);
+  return locale === "en"
+    ? `${day} — ${time} (GMT+6)`
+    : `${day} — সময় ${time} (GMT+6)`;
 }
 
 /**
@@ -189,7 +197,9 @@ export default function ArticlePrintView({ article, locale = "bn", siteName }) {
       <footer className="apv-footer">
         <p className="apv-note">{L.note(site)}</p>
         <p className="apv-url">{articleUrl}</p>
-        <p className="apv-rights">{L.rights(new Date().getFullYear(), site)}</p>
+        <p className="apv-rights">
+          {L.rights(locale === "en" ? new Date().getFullYear() : toBengaliNumber(new Date().getFullYear()), site)}
+        </p>
       </footer>
     </div>
   );
