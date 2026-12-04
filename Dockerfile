@@ -36,9 +36,13 @@ ENV PORT=3000
 
 RUN addgroup -S nextjs && adduser -S nextjs -G nextjs
 
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nextjs /app/public ./public
+COPY --from=builder --chown=nextjs:nextjs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nextjs /app/.next/static ./.next/static
+
+# The app runs as the non-root `nextjs` user, so it must own .next to write the
+# ISR/prerender cache (.next/cache). Without this every revalidation fails with EACCES.
+RUN mkdir -p .next/cache && chown -R nextjs:nextjs .next
 
 USER nextjs
 
