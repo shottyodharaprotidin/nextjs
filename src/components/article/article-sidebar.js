@@ -8,12 +8,11 @@ import { useTranslations } from '@/lib/translations';
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
 import { getLikeCount as fetchLikeCount, incrementLikeCount, decrementLikeCount } from '@/services/shareCountService';
 
-const ArticleSidebar = ({ mostViewed, popularNews, globalSettings: rawGlobalSettings, adsData, locale = 'bn' }) => {
+const ArticleSidebar = ({ mostViewed, popularNews, adsData, locale = 'bn' }) => {
   const { t } = useTranslations(locale);
   const compactBnTabStyle = locale === 'bn'
     ? { fontSize: '0.98rem', padding: '10px 8px', lineHeight: 1.2 }
     : undefined;
-  const globalSettings = rawGlobalSettings?.attributes || rawGlobalSettings;
   const [likeCounts, setLikeCounts] = useState({});
   const [likePending, setLikePending] = useState({});
   const [likedArticles, setLikedArticles] = useState({});
@@ -160,61 +159,6 @@ const ArticleSidebar = ({ mostViewed, popularNews, globalSettings: rawGlobalSett
         </div>
       )}
       {/* END OF /. ADVERTISEMENT */}
-
-      {/* SOCIAL COUNTER */}
-      <div className="article-social-card mb-2 mt-2">
-        <div className="align-items-center d-flex fs-6 justify-content-center mb-1 text-center social-counter-total">
-          <i className="fa-solid fa-heart text-primary me-1" /> {t('joinFollowers')} {" "}
-          <span className="fw-bold mx-1">{globalSettings?.socialTotalFollowers || '0'}</span> {t('followers')}
-        </div>
-        <div className="social-media-inner social-media-inner--compact mb-0">
-          <ul className="g-1 row social-media">
-          <li className="col-4">
-            <Link href={globalSettings?.socialRssUrl || '#'} className="rss" target="_blank">
-              <i className="fas fa-rss" />
-              <div>{globalSettings?.socialRssSubscribers || 0}</div>
-              <p className="social-text follower-label-text">{t('subscribers')}</p>
-            </Link>
-          </li>
-          <li className="col-4">
-            <Link href={globalSettings?.socialFacebookUrl || '#'} className="fb" target="_blank">
-              <i className="fab fa-facebook-f" />
-              <div>{globalSettings?.socialFacebookFans || 0}</div>
-              <p className="social-text follower-label-text">{t('fans')}</p>
-            </Link>
-          </li>
-          <li className="col-4">
-            <Link href={globalSettings?.socialInstagramUrl || '#'} className="insta" target="_blank">
-              <i className="fab fa-instagram" />
-              <div>{globalSettings?.socialInstagramFollowers || 0}</div>
-              <p className="social-text follower-label-text">{t('followers')}</p>
-            </Link>
-          </li>
-          <li className="col-4">
-            <Link href={globalSettings?.socialYoutubeUrl || '#'} className="you_tube" target="_blank">
-              <i className="fab fa-youtube" />
-              <div>{globalSettings?.socialYoutubeSubscribers || 0}</div>
-              <p className="social-text follower-label-text">{t('subscribers')}</p>
-            </Link>
-          </li>
-          <li className="col-4">
-            <Link href={globalSettings?.socialTwitterUrl || '#'} className="twitter" target="_blank">
-              <i className="fab fa-twitter" />
-              <div>{globalSettings?.socialTwitterFollowers || 0}</div>
-              <p className="social-text follower-label-text">{t('followers')}</p>
-            </Link>
-          </li>
-          <li className="col-4">
-            <Link href={globalSettings?.socialPinterestUrl || '#'} className="pint" target="_blank">
-              <i className="fab fa-pinterest-p" />
-              <div>{globalSettings?.socialPinterestFollowers || 0}</div>
-              <p className="social-text follower-label-text">{t('followers')}</p>
-            </Link>
-          </li>
-          </ul>
-        </div>
-      </div>
-      {/* END OF /. SOCIAL COUNTER */}
 
       {/* NAV TABS — Most Viewed / Popular */}
       <div className={`tabs-wrapper ${locale === 'bn' ? 'tabs-wrapper-bn' : 'tabs-wrapper-en'}`}>
