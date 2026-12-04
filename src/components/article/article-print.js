@@ -12,6 +12,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import qrcode from "qrcode-generator";
 import StrapiBlocks from "@/components/article/strapi-blocks";
 import { getStrapiMedia, SITE_URL, toBengaliNumber } from "@/lib/strapi";
 import { useHeaderData } from "@/lib/HeaderDataContext";
@@ -29,6 +30,7 @@ const LABELS = {
     url: "সংবাদের লিংক",
     id: "সংবাদ আইডি",
     printedAt: "মুদ্রণের সময়",
+    qrCaption: "যাচাই করতে স্ক্যান করুন",
     siteName: "সত্যধারা প্রতিদিন",
     note: (site) =>
       `এই অনুলিপিটি ${site}-এ প্রকাশিত সংবাদের মুদ্রিত রূপ। মূল সংবাদটি যাচাই করতে উপরের লিংকটি ব্যবহার করুন।`,
@@ -45,6 +47,7 @@ const LABELS = {
     url: "Article URL",
     id: "Article ID",
     printedAt: "Printed on",
+    qrCaption: "Scan to verify",
     siteName: "Shottyodhara Protidin",
     note: (site) =>
       `This document is a printed copy of an article published on ${site}. Use the URL above to verify it against the original.`,
@@ -78,6 +81,19 @@ function formatDateTime(value, locale) {
   return locale === "en"
     ? `${day} — ${time} (GMT+6)`
     : `${day} — সময় ${time} (GMT+6)`;
+}
+
+// QR code (SVG) for the article URL, generated locally — the URL is never sent
+// to a third-party service. Error correction "M" survives normal print wear.
+function buildQrSvg(text) {
+  try {
+    const qr = qrcode(0, "M");
+    qr.addData(text);
+    qr.make();
+    return qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -141,6 +157,7 @@ export default function ArticlePrintView({ article, locale = "bn", siteName }) {
   const site = siteName || L.siteName;
   const articleUrl = `${SITE_URL}/article/${data.slug}`;
   const domain = SITE_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const qrSvg = buildQrSvg(articleUrl);
   const imageUrl = getStrapiMedia(data.cover, null);
   const logo = headerData?.headerLogo || "/assets/images/logo.png";
   const categoryName = data.category?.data?.attributes?.name || data.category?.name || "";
@@ -173,16 +190,24 @@ export default function ArticlePrintView({ article, locale = "bn", siteName }) {
 
       <h1 className="apv-title">{data.title}</h1>
 
-      <table className="apv-meta">
-        <tbody>
-          {rows.map(([label, value]) => (
-            <tr key={label}>
-              <th scope="row">{label}</th>
-              <td>{value}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="apv-record">
+        <table className="apv-meta">
+          <tbody>
+            {rows.map(([label, value]) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                <td>{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {qrSvg && (
+          <div className="apv-qr">
+            <div className="apv-qr-code" dangerouslySetInnerHTML={{ __html: qrSvg }} />
+            <div className="apv-qr-caption">{L.qrCaption}</div>
+          </div>
+        )}
+      </div>
 
       {imageUrl && (
         <figure className="apv-cover">

@@ -123,11 +123,49 @@
         break-after: avoid;
     }
 
-    /* Record table */
-    #article-print-view .apv-meta {
-        width: 100%;
-        border-collapse: collapse;
+    /* Record table + QR code */
+    #article-print-view .apv-record {
+        display: flex;
+        align-items: flex-start;
+        gap: 5mm;
         margin: 0 0 6mm;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    #article-print-view .apv-qr {
+        flex: 0 0 32mm;
+        width: 32mm;
+        text-align: center;
+    }
+
+    #article-print-view .apv-qr-code {
+        width: 32mm;
+        height: 32mm;
+        padding: 2mm;              /* quiet zone so scanners can find the code */
+        border: .75pt solid #999;
+        box-sizing: border-box;
+        background: #fff !important;
+    }
+
+    #article-print-view .apv-qr-code svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    #article-print-view .apv-qr-caption {
+        margin-top: 1.5mm;
+        font-size: 7.5pt;
+        line-height: 1.3;
+        font-weight: 700;
+    }
+
+    #article-print-view .apv-meta {
+        flex: 1 1 auto;
+        width: auto;
+        border-collapse: collapse;
+        margin: 0;
         font-size: 9.5pt;
         line-height: 1.45;
         page-break-inside: avoid;
