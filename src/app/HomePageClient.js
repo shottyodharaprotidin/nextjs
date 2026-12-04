@@ -664,7 +664,7 @@ export default function Home({ initialData = null }) {
                       const featuredSlug = displayPopular.length > 0 ? getArt(displayPopular[0], locale).slug : null;
                       const gridArticles = (displayAllRecent.length > 0 ? displayAllRecent : [])
                         .filter((article) => getArt(article, locale).slug !== featuredSlug)
-                        .slice(0, 15); // 5 rows of 3
+                        .slice(0, 12); // 4 rows of 3 on desktop, 6 rows of 2 on mobile
                       return gridArticles;
                     })().map((article, i) => {
                       const a = getArt(article, locale);
