@@ -214,9 +214,12 @@ function createCategorySectionFetcher(flagName, defaultLimit = 10) {
       const queryParams = new URLSearchParams({
         [`filters[${flagName}][$eq]`]: 'true',
         'filters[category][slug][$eq]': categorySlug,
-        'populate[0]': 'cover',
-        'populate[1]': 'author',
-        'populate[2]': 'category',
+        // Category sidebar lists render only title, link and date — no images
+        // or relations, so don't fetch them.
+        'fields[0]': 'title',
+        'fields[1]': 'slug',
+        'fields[2]': 'publishedAt',
+        'fields[3]': 'createdAt',
         'pagination[limit]': limit,
         // Fixed-size lists never read meta.pagination.total; skip Strapi's extra COUNT query.
         'pagination[withCount]': 'false',
@@ -274,7 +277,17 @@ export async function getArticlesByCategoryEnhanced(categorySlug, limit = 10, op
   const strapiLocale = getStrapiLocale(locale);
   const queryParams = new URLSearchParams({
     'filters[category][slug][$eq]': categorySlug,
-    'populate': '*', 
+    // Only what the category page list renders. populate=* used to send each
+    // article's full content, tags, SEO and author (~175 KB for 19 articles).
+    'fields[0]': 'title',
+    'fields[1]': 'slug',
+    'fields[2]': 'excerpt',
+    'fields[3]': 'publishedAt',
+    'fields[4]': 'createdAt',
+    'populate[cover][fields][0]': 'url',
+    'populate[cover][fields][1]': 'alternativeText',
+    'populate[category][fields][0]': 'name',
+    'populate[category][fields][1]': 'slug',
     'pagination[pageSize]': limit,
     'pagination[page]': options.page || 1,
     'sort': options.sort || 'createdAt:desc',
