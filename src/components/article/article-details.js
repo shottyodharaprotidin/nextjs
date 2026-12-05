@@ -72,7 +72,7 @@ const ClientArticleDetail = ({ article, mostViewed = [], popularNews = [], globa
   const data = article.attributes || article;
   const { title, content, cover, publishedAt, author, views } = data;
   const categorySlug = data.category?.data?.attributes?.slug || data.category?.slug || "";
-  const authorName = author?.data?.attributes?.name || t('editor');
+  const authorName = author?.name || author?.data?.attributes?.name || t('editor');
   const imageUrl = getStrapiMedia(cover);
 
   // Resolve global settings for social URLs
