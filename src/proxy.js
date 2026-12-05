@@ -35,11 +35,13 @@ export function proxy(request) {
   }
 
   if (pathname === '/' && saved === 'en') {
-    // Relative Location: keeps the public host behind the reverse proxy.
-    return new NextResponse(null, {
-      status: 307,
-      headers: { Location: `/en${search}`, 'Cache-Control': 'no-store' },
-    });
+    // Built from the forwarded host: behind nginx, nextUrl holds the
+    // container's internal address.
+    const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || request.nextUrl.host;
+    const proto = (request.headers.get('x-forwarded-proto') || request.nextUrl.protocol.replace(':', '')).split(',')[0];
+    const res = NextResponse.redirect(new URL(`/en${search}`, `${proto}://${host}`), 307);
+    res.headers.set('Cache-Control', 'no-store');
+    return res;
   }
 
   return NextResponse.next();
