@@ -328,12 +328,10 @@
     gap: 10px 16px;
   }
 
+  /* Left-aligned, so the round scroll-to-top button (bottom right) covers nothing */
   .sp-footer-bottom .container {
     flex-direction: column;
-    text-align: center;
-  }
-
-  .sp-footer-links {
-    justify-content: center;
+    align-items: flex-start;
+    padding-right: 76px;
   }
 }
