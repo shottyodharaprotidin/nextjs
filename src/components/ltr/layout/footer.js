@@ -11,7 +11,7 @@ import './footer.css';
 
 const dictionary = {
   en: {
-    description: "Satyadhara Pratidin is a daily newspaper of Bangladesh, committed to neutral and objective news.",
+    description: "Satyadhara Protidin is a daily newspaper of Bangladesh, committed to neutral and objective news.",
     sections: "Sections",
     follow: "Follow us",
     newsletter: {
@@ -33,7 +33,7 @@ const dictionary = {
       publisher: "Publisher",
       office: "Editorial office"
     },
-    copyright: (year) => `© ${year} Satyadhara Pratidin. All rights reserved.`
+    copyright: (year) => `© ${year} Satyadhara Protidin. All rights reserved.`
   },
   bn: {
     description: "সত্যধারা প্রতিদিন বাংলাদেশের একটি দৈনিক পত্রিকা, নিরপেক্ষ ও বস্তুনিষ্ঠ সংবাদ পরিবেশনে প্রতিশ্রুতিবদ্ধ।",
@@ -285,7 +285,7 @@ const Footer = () => {
               <Link href="/" className="sp-footer-logo" aria-label="Home">
                 <img
                   src={getStrapiMedia(footerAttrs?.logo, "/assets/images/logo-white.png")}
-                  alt={isBanglaLocale ? 'সত্যধারা প্রতিদিন' : 'Satyadhara Pratidin'}
+                  alt={isBanglaLocale ? 'সত্যধারা প্রতিদিন' : 'Satyadhara Protidin'}
                 />
               </Link>
               <p className="sp-footer-about">{description}</p>

@@ -48,7 +48,7 @@ const LABELS = {
     id: "Article ID",
     printedAt: "Printed on",
     qrCaption: "Scan to verify",
-    siteName: "Shottyodhara Protidin",
+    siteName: "Satyadhara Protidin",
     note: (site) =>
       `This document is a printed copy of an article published on ${site}. Use the URL above to verify it against the original.`,
     rights: (year, site) => `© ${year} ${site}. All rights reserved.`,

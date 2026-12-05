@@ -270,10 +270,10 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                     const attrs = res?.data?.attributes || res?.data || {};
                     const seo = attrs.defaultSeo || {};
                     const title = attrs.siteName || seo.metaTitle || 
-                        (locale === 'bn' ? 'সত্যধারা প্রতিদিন' : 'Satyadhara Pratidin');
+                        (locale === 'bn' ? 'সত্যধারা প্রতিদিন' : 'Satyadhara Protidin');
                     document.title = title;
                 }).catch(() => {
-                    document.title = locale === 'bn' ? 'সত্যধারা প্রতিদিন' : 'Satyadhara Pratidin';
+                    document.title = locale === 'bn' ? 'সত্যধারা প্রতিদিন' : 'Satyadhara Protidin';
                 });
             });
         }
