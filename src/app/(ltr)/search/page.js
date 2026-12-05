@@ -2,7 +2,7 @@
 
 import Layout from '@/components/ltr/layout/layout';
 import useRemoveBodyClass from '@/components/ltr/useEffect-hook/useEffect-hook';
-import Link from 'next/link';
+import Link from '@/components/locale-link';
 import { useSearchParams } from 'next/navigation';
 import React, { useEffect, useState, Suspense } from 'react';
 import { searchArticles } from '@/services/articleService';

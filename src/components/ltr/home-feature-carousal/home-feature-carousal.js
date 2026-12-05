@@ -1,5 +1,5 @@
 ﻿"use client";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { getStrapiMedia } from "@/lib/strapi";
 import React, { useRef, useCallback } from 'react';
 import { useLanguage } from '@/lib/LanguageContext';

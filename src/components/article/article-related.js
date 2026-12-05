@@ -4,9 +4,10 @@ import Image from "next/image";
 import "owl.carousel/dist/assets/owl.carousel.css";
 import "owl.carousel/dist/assets/owl.theme.default.css";
 import 'animate.css/animate.css'
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { useState, useEffect, useRef } from "react";
 import { getStrapiMedia, formatDate, SITE_URL } from "@/lib/strapi";
+import { localizePath } from "@/lib/locale-path";
 import { useTranslations } from '@/lib/translations';
 
 if (typeof window !== "undefined") {
@@ -26,7 +27,7 @@ const ArticleRelated = ({ articles, locale = 'bn', articleSlug = '', articleTitl
 
     useEffect(() => {
         if (articleSlug) {
-            setArticleUrl(`${SITE_URL}/article/${articleSlug}`);
+            setArticleUrl(`${SITE_URL}${localizePath(`/article/${articleSlug}`, locale)}`);
             try {
                 const saved = JSON.parse(localStorage.getItem('rasel_saved_articles') || '[]');
                 if (saved.includes(articleSlug)) {

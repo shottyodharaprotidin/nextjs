@@ -15,6 +15,7 @@ import { createPortal } from "react-dom";
 import qrcode from "qrcode-generator";
 import StrapiBlocks from "@/components/article/strapi-blocks";
 import { getStrapiMedia, SITE_URL, toBengaliNumber } from "@/lib/strapi";
+import { localizePath } from "@/lib/locale-path";
 import { useHeaderData } from "@/lib/HeaderDataContext";
 import "./article-print.css";
 
@@ -155,7 +156,7 @@ export default function ArticlePrintView({ article, locale = "bn", siteName }) {
   const L = getLabels(locale);
   const data = article.attributes || article;
   const site = siteName || L.siteName;
-  const articleUrl = `${SITE_URL}/article/${data.slug}`;
+  const articleUrl = `${SITE_URL}${localizePath(`/article/${data.slug}`, locale)}`;
   const domain = SITE_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");
   const qrSvg = buildQrSvg(articleUrl);
   const imageUrl = getStrapiMedia(data.cover, null);

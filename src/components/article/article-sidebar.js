@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import StickyBox from "react-sticky-box";
 import { getStrapiMedia, formatDate, toBengaliNumber } from '@/lib/strapi';
 import { useTranslations } from '@/lib/translations';

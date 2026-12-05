@@ -1,6 +1,6 @@
 import Layout from "@/components/ltr/layout/layout";
 import { cookies } from 'next/headers';
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { getFaqs } from "@/services/faqService";
 import { getGlobalSettings } from "@/services/globalService";
 import { getStrapiMedia } from "@/lib/strapi";

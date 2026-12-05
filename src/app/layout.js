@@ -2,7 +2,8 @@ import '@fortawesome/fontawesome-free/css/all.min.css';
 import "@icon/themify-icons/themify-icons.css"
 import './globals.css'
 
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { localizePath } from '@/lib/locale-path';
 import { unstable_cache } from 'next/cache';
 import ImportJs from '@/components/ltr/import-js/import-js';
 import Providers from './theme-providers';
@@ -16,6 +17,18 @@ const getCachedMetadata = unstable_cache(
   ['layout-metadata-by-locale'],
   { revalidate: 300, tags: ['strapi:global'] }
 );
+
+// The page's canonical address and its other-language twin (src/proxy.js
+// passes the address without /en). Article pages set their own, since an
+// article's English address has a different slug.
+async function pageAlternates(locale) {
+  const basePath = (await headers()).get('x-site-path');
+  if (!basePath) return undefined;
+  return {
+    canonical: localizePath(basePath, locale),
+    languages: { 'bn-BD': basePath, en: localizePath(basePath, 'en'), 'x-default': basePath },
+  };
+}
 
 export async function generateMetadata() {
   // Site title and description in the visitor's language (Bangla or English).
@@ -44,6 +57,7 @@ export async function generateMetadata() {
 
     return {
       metadataBase: new URL(siteUrl),
+      alternates: await pageAlternates(locale),
       title: attrs.siteName || seo.metaTitle || 'Shottyodhara Protidin',
       description: seo.metaDescription || attrs.siteDescription || 'সত্যধারা প্রতিদিন - সত্যের সন্ধানে সর্বদা',
       keywords: seo.keywords || 'news, portal, bangladesh, update',

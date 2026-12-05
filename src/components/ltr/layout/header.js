@@ -1,5 +1,5 @@
 "use client";
-import Link from 'next/link';
+import Link from '@/components/locale-link';
 import { usePathname, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import React, { useEffect, useState, useRef } from 'react';
@@ -9,6 +9,7 @@ import { resolveClientLocation } from '@/services/locationService';
 import { getMenuItems, getAdsManagement, getHeaderTop } from '@/services/globalService';
 import { getCategoriesWithChildren } from '@/services/categoryService';
 import { useLanguage } from '@/lib/LanguageContext';
+import { localizePath, stripLocale } from '@/lib/locale-path';
 import { useHeaderData } from '@/lib/HeaderDataContext';
 import ThemeChanger from '../style-selectors/style-selector';
 
@@ -143,7 +144,8 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
     const [openMobileQuickSubmenuKey, setOpenMobileQuickSubmenuKey] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const router = useRouter();
-    const path = usePathname()
+    // Address without /en, to compare with menu links (which are Bangla addresses)
+    const path = stripLocale(usePathname() || '/');
    
     const toggleSidebar = () => {
         setSidebarActive(!isSidebarActive);
@@ -410,7 +412,7 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
     const handleSearchSubmit = (e) => {
         e.preventDefault();
         if (searchQuery.trim()) {
-            router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+            router.push(localizePath(`/search?q=${encodeURIComponent(searchQuery.trim())}`, locale));
             setIsSearchOpen(false);
             setSearchQuery('');
         }

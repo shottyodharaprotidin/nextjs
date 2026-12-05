@@ -2,6 +2,7 @@ import { draftMode, cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getArticleBySlugPreview, getArticleByDocumentIdPreview } from '@/services/articleService';
 import { fetchAPI } from '@/lib/strapi';
+import { localizePath } from '@/lib/locale-path';
 
 // Single types with their API endpoint and target page
 const SINGLE_TYPES = [
@@ -72,15 +73,15 @@ export async function GET(request) {
       draft.enable();
       const cookieStore = await cookies();
       cookieStore.set('NEXT_LOCALE', appLocale, { path: '/' });
-      redirect(`/article/${realSlug}?locale=${appLocale}`);
+      redirect(`${localizePath(`/article/${realSlug}`, appLocale)}?locale=${appLocale}`);
     }
   }
 
   // 4. Not an article — check single types (Header, Footer, Contact, etc.)
   const targetPage = await findSingleTypeByDocumentId(slug);
   if (targetPage) {
-    redirect(targetPage);
+    redirect(localizePath(targetPage, appLocale));
   }
 
-  redirect('/');
+  redirect(localizePath('/', appLocale));
 }

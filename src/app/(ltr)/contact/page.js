@@ -3,7 +3,7 @@
 import GoogleMapComponents from "@/components/ltr/google-map/google-map";
 import Layout from "@/components/ltr/layout/layout";
 import useRemoveBodyClass from "@/components/ltr/useEffect-hook/useEffect-hook";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { useSearchParams } from "next/navigation";
 import React, { useState, useEffect } from "react";
 import StickyBox from "react-sticky-box";

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { getCommentsByArticle, createComment } from '@/services/commentService';
-import Link from 'next/link';
+import Link from '@/components/locale-link';
 import { useTranslations } from '@/lib/translations';
 
 const ArticleComments = ({ articleSlug, articleDocumentId, locale = 'bn' }) => {

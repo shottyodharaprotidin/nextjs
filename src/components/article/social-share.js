@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { getShareCounts, incrementShareCount } from '@/services/shareCountService';
 import { SITE_URL } from '@/lib/strapi';
+import { localizePath } from '@/lib/locale-path';
+import { useLanguage } from '@/lib/LanguageContext';
 
 /**
  * Floating Social Share Bar
@@ -11,12 +13,13 @@ import { SITE_URL } from '@/lib/strapi';
  * Also tracks share counts per platform.
  */
 const SocialShare = ({ title, slug, articleId }) => {
+  const { locale } = useLanguage();
   const [articleUrl, setArticleUrl] = useState('');
   const [counts, setCounts] = useState(null);
 
   useEffect(() => {
-    setArticleUrl(`${SITE_URL}/article/${slug}`);
-  }, [slug]);
+    setArticleUrl(`${SITE_URL}${localizePath(`/article/${slug}`, locale)}`);
+  }, [slug, locale]);
 
   // Fetch share counts
   useEffect(() => {

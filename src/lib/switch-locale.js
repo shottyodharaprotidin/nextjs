@@ -1,42 +1,47 @@
 import { NextResponse } from 'next/server';
+import { localizePath, normalizeLocale, stripLocale } from '@/lib/locale-path';
+import { articlePathInLocale } from '@/services/articleService';
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
-// Home page address for each language.
-export function homePath(locale) {
-  return locale === 'en' ? '/en' : '/';
-}
-
 /**
  * Switch the site language: remember it in the NEXT_LOCALE cookie and send the
- * reader back to the page they were on. The home page has an address per
- * language, so a reader switching from a home page lands on the other one.
- * Only the path of the referring page is used, so this never redirects off-site.
+ * reader to the same page in that language (/politics <-> /en/politics). An
+ * article's other edition has its own slug; when there is none, the reader
+ * stays on the article they were reading. Only the path of the referring page
+ * is used, so this never redirects off-site.
  */
-export function switchLocaleResponse(request, rawLocale) {
-  const locale = rawLocale === 'en' ? 'en' : 'bn';
+export async function switchLocaleResponse(request, rawLocale) {
+  const locale = normalizeLocale(rawLocale);
 
-  let target = '/';
+  let path = '/';
+  let query = '';
   const referer = request.headers.get('referer');
   if (referer) {
     try {
       const url = new URL(referer);
-      target = `${url.pathname}${url.search}`;
+      path = url.pathname;
+      query = url.search;
     } catch {
-      target = '/';
+      path = '/';
     }
   }
 
-  const path = target.split('?')[0].replace(/\/+$/, '') || '/';
-  if (path === '/' || path === '/en' || path === '/bn' || path.startsWith('/lang/')) {
-    target = homePath(locale);
+  let base = stripLocale(path.replace(/\/+$/, '') || '/');
+  if (base === '/bn' || base.startsWith('/lang/')) base = '/';
+
+  let target = localizePath(base, locale);
+  const article = base.match(/^\/article\/([^/]+)$/);
+  if (article) {
+    const translated = await articlePathInLocale(decodeURIComponent(article[1]), locale).catch(() => null);
+    target = translated ? localizePath(translated, locale) : path;
   }
 
   // A relative Location keeps the public host (behind the reverse proxy the
   // server sees its internal address).
   const res = new NextResponse(null, {
     status: 307,
-    headers: { Location: target, 'Cache-Control': 'no-store' },
+    headers: { Location: `${target}${query}`, 'Cache-Control': 'no-store' },
   });
   res.cookies.set('NEXT_LOCALE', locale, { maxAge: ONE_YEAR, path: '/', sameSite: 'lax' });
   return res;

@@ -8,6 +8,7 @@ import { getStrapiMedia, toBengaliNumber, SITE_URL } from '@/lib/strapi';
 import Layout from "@/components/ltr/layout/layout";
 import { getGlobalSettings } from "@/services/globalService";
 import { useLanguage } from '@/lib/LanguageContext';
+import { localizePath, stripLocale } from '@/lib/locale-path';
 import { useTranslations } from '@/lib/translations';
 import './epaper.css';
 
@@ -44,10 +45,12 @@ const localizedEditionLabels = {
 export default function EpaperPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const pathname = usePathname();
+  const { locale } = useLanguage();
+  // This page's address in the reader's language (/epaper or /en/epaper)
+  const pathname = localizePath(stripLocale(usePathname() || '/epaper'), locale);
   const shareUrl = `${SITE_URL}${pathname}`;
   const isAdmin = searchParams.get('admin') === 'true';
-  const { locale } = useLanguage();
+
   const { t } = useTranslations(locale);
   const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);

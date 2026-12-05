@@ -5,7 +5,7 @@ import Layout from '@/components/ltr/layout/layout';
 import { useBackgroundImageLoader } from '@/components/ltr/use-background-image/use-background-image';
 import useRemoveBodyClass from '@/components/ltr/useEffect-hook/useEffect-hook';
 import { getGlobalSettings } from '@/services/globalService';
-import Link from 'next/link';
+import Link from '@/components/locale-link';
 import { getStrapiMedia, formatDate } from '@/lib/strapi';
 import { getAboutData } from '@/services/aboutService';
 import { getAboutPageArticles } from '@/services/articleService';

@@ -9,7 +9,7 @@ import NewsTicker from "@/components/ltr/news-ticker-carousal/page";
 import useRemoveBodyClass from "@/components/ltr/useEffect-hook/useEffect-hook";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import "./home-sidebar-lists.css";
 import { getTopNewsArticles, getHeadlineArticles, getTopSliderArticles, getMiddleSliderArticles, getMostReadArticles, getPopularNewsArticles, getTechInnovationArticles, getEditorChoiceArticles, getRecentPostArticles, getLatestArticles, selectRecentReviewArticles } from "@/services/articleService";
 import { getYoutubeVideos, getActivePoll } from "@/services/mediaService";

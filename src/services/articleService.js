@@ -34,6 +34,35 @@ export async function getArticleBySlug(slug, locale = 'bn') {
   return data?.data?.[0] || null;
 }
 
+// Slug of the published edition of an article in another language, or null
+// when it has not been published in that language.
+export async function getArticleSlugInLocale(documentId, locale = 'bn') {
+  if (!documentId) return null;
+  const queryParams = new URLSearchParams({
+    'filters[documentId][$eq]': documentId,
+    'fields[0]': 'slug',
+    'locale': getStrapiLocale(locale),
+  });
+  try {
+    const data = await fetchAPI(`/articles?${queryParams}`, { silent: true });
+    return data?.data?.[0]?.slug || null;
+  } catch {
+    return null;
+  }
+}
+
+// The address of an article in the given language: the same article's own
+// slug in that edition, or null when that edition doesn't exist.
+export async function articlePathInLocale(slug, locale) {
+  const target = locale === 'en' ? 'en' : 'bn';
+  const other = target === 'en' ? 'bn' : 'en';
+  const inTarget = await getArticleBySlug(slug, target).catch(() => null);
+  if (inTarget) return `/article/${slug}`;
+  const inOther = await getArticleBySlug(slug, other).catch(() => null);
+  const translated = await getArticleSlugInLocale(inOther?.documentId, target);
+  return translated ? `/article/${translated}` : null;
+}
+
 export async function getArticleBySlugPreview(slug, locale = 'bn-BD') {
   const strapiLocale = getStrapiLocale(locale) || locale;
   const queryParams = new URLSearchParams({

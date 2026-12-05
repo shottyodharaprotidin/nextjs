@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { after } from 'next/server';
+import { localizePath } from '@/lib/locale-path';
 
 /**
  * On-demand cache refresh, called by a Strapi webhook when content is
@@ -48,8 +49,8 @@ export async function POST(request) {
     for (const path of WARM_PATHS) {
       for (const locale of WARM_LOCALES) {
         try {
-          // The English home page lives at /en (/ redirects English readers there).
-          const url = locale === 'en' && path === '/' ? '/en' : path;
+          // English pages live under /en (Bangla addresses redirect English readers there).
+          const url = localizePath(path, locale);
           await fetch(`http://127.0.0.1:${port}${url}`, {
             headers: { cookie: `NEXT_LOCALE=${locale}` },
             cache: 'no-store',

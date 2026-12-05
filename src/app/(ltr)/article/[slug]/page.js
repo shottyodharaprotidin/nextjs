@@ -1,24 +1,33 @@
-﻿import { getArticleBySlug, getArticleBySlugPreview, getMostViewedArticles, getPopularArticles } from '@/services/articleService';
-import { cookies, draftMode } from 'next/headers';
-import { getGlobalSettings, getAdsManagement } from '@/services/globalService';
+﻿import { getArticleBySlug, getArticleBySlugPreview, getArticleSlugInLocale } from '@/services/articleService';
+import { cookies, draftMode, headers } from 'next/headers';
+import { permanentRedirect, redirect } from 'next/navigation';
 import { getStrapiMedia } from '@/lib/strapi';
+import { localizePath, normalizeLocale } from '@/lib/locale-path';
 import ClientArticleDetail from '@/components/article/article-details';
 
 // Enable ISR - cache articles for 60 seconds, then revalidate
 export const revalidate = 60;
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://shottyodharaprotidin.com';
+
+// The address decides the language: /article/<slug> is Bangla and
+// /en/article/<slug> English (src/proxy.js sets NEXT_LOCALE to match).
+async function addressLocale() {
+  const cookieStore = await cookies();
+  return normalizeLocale(cookieStore.get('NEXT_LOCALE')?.value);
+}
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const cookieStore = await cookies();
-  const locale = cookieStore.get('NEXT_LOCALE')?.value || 'bn';
+  const locale = await addressLocale();
   let articleData = null;
 
   try {
-    articleData = (await findArticleInAnyLocale(slug, locale)).article;
+    articleData = await getArticleBySlug(slug, locale);
   } catch (error) {
     console.error('Error generating article metadata:', error);
   }
-  
+
   if (!articleData) {
     return {
       title: 'Article Not Found',
@@ -30,16 +39,24 @@ export async function generateMetadata({ params }) {
   const metaTitle = seo.metaTitle || data.title;
   const metaDescription = seo.metaDescription || data.excerpt || '';
   const shareImage = getStrapiMedia(seo.shareImage, null) || getStrapiMedia(data.cover, null) || getStrapiMedia(null);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://shottyodharaprotidin.com';
-  const articleUrl = `${siteUrl}/article/${slug}`;
+  const articlePath = localizePath(`/article/${slug}`, locale);
+
+  // Tell search engines about the article's other edition, when there is one.
+  const otherLocale = locale === 'en' ? 'bn' : 'en';
+  const otherSlug = await getArticleSlugInLocale(data.documentId, otherLocale);
+  const editions = { [locale]: articlePath };
+  if (otherSlug) editions[otherLocale] = localizePath(`/article/${otherSlug}`, otherLocale);
+  const languages = { 'bn-BD': editions.bn, en: editions.en };
+  Object.keys(languages).forEach((k) => languages[k] === undefined && delete languages[k]);
 
   return {
     title: metaTitle,
     description: metaDescription,
+    alternates: { canonical: articlePath, languages },
     openGraph: {
       title: metaTitle,
       description: metaDescription,
-      url: articleUrl,
+      url: `${SITE_URL}${articlePath}`,
       siteName: 'Shottyodhara Protidin',
       type: 'article',
       images: shareImage ? [shareImage] : [],
@@ -53,23 +70,10 @@ export async function generateMetadata({ params }) {
   };
 }
 
-// Article links are shared across editions: a reader browsing in Bangla may open
-// an English article's link (and vice versa). Look in the reader's language first,
-// then the other one, and render the article in the language it was found in.
-async function findArticleInAnyLocale(slug, preferredLocale) {
-  const first = preferredLocale === 'en' ? 'en' : 'bn';
-  const second = first === 'en' ? 'bn' : 'en';
-  const article = await getArticleBySlug(slug, first).catch(() => null);
-  if (article) return { article, locale: first };
-  const other = await getArticleBySlug(slug, second).catch(() => null);
-  return { article: other, locale: other ? second : first };
-}
-
 const ArticleDetailPage = async ({ params, searchParams }) => {
   const { slug } = await params;
   const resolvedSearchParams = await searchParams;
-  const cookieStore = await cookies();
-  let locale = cookieStore.get('NEXT_LOCALE')?.value || 'bn';
+  const locale = await addressLocale();
 
   // Parallel Data Fetching with Error Handling
   let articleData = null;
@@ -93,25 +97,32 @@ const ArticleDetailPage = async ({ params, searchParams }) => {
     ]);
 
     articleData = results[0].status === 'fulfilled' ? results[0].value : null;
-
-    // Not in the reader's language: try the other edition (not for previews).
-    if (!articleData && !isEnabled) {
-      const found = await findArticleInAnyLocale(slug, locale === 'en' ? 'bn' : 'en');
-      if (found.article) {
-        articleData = found.article;
-        locale = found.locale;
-      }
-    }
-
-    // Fetch non-critical data in parallel on client side
-    // For now, provide empty defaults - client will fetch these
-    mostViewedResponse = { data: [] };
-    popularResponse = { data: [] };
-    globalSettingsResponse = { data: null };
-    adsResponse = { data: null };
   } catch (error) {
     console.error("Error fetching article:", error);
   }
+
+  // (Not for previews: those show the draft at the address they were opened at.)
+  if (!isEnabled) {
+    const otherLocale = locale === 'en' ? 'bn' : 'en';
+
+    if (!articleData) {
+      // The slug belongs to the other edition (an older link from before
+      // English had its own addresses, or a link between editions): go to the
+      // article's address in that edition.
+      const other = await getArticleBySlug(slug, otherLocale).catch(() => null);
+      if (other) permanentRedirect(localizePath(`/article/${slug}`, otherLocale));
+    } else if (locale === 'bn') {
+      // A reader who chose English gets the English edition when there is one.
+      const preferred = (await headers()).get('x-preferred-locale');
+      if (preferred === 'en') {
+        const enSlug = await getArticleSlugInLocale(articleData.documentId, 'en');
+        if (enSlug) redirect(localizePath(`/article/${enSlug}`, 'en'));
+      }
+    }
+  }
+
+  // Non-critical data (most viewed, popular, settings, ads) is fetched on the
+  // client; the defaults above stay empty.
 
   if (!articleData) {
      // You might want to render a custom 404 component here

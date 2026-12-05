@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
+import Link from '@/components/locale-link';
 import ScrollToTopUI from '../scroll-to-top/scroll-to-top';
 import { useBackgroundImageLoader } from '../use-background-image/use-background-image';
 import { getMenuItems, getGlobalSettings } from '@/services/globalService';

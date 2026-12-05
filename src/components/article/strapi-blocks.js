@@ -1,6 +1,6 @@
 'use native';
 import { BlocksRenderer } from '@strapi/blocks-react-renderer';
-import Link from 'next/link';
+import Link from '@/components/locale-link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import ImageWithFallback from '@/components/ui/ImageWithFallback';

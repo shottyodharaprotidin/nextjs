@@ -2,7 +2,7 @@
 
 import Layout from '@/components/ltr/layout/layout';
 import useRemoveBodyClass from '@/components/ltr/useEffect-hook/useEffect-hook';
-import Link from 'next/link';
+import Link from '@/components/locale-link';
 import { useParams, useSearchParams, notFound } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import StickyBox from 'react-sticky-box';

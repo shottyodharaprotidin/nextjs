@@ -1,5 +1,5 @@
 
-import Link from 'next/link';
+import Link from '@/components/locale-link';
 
 const Pagination = ({ currentPage, totalPages, basePath }) => {
     // Helper to generate page numbers

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { useEffect, useState } from "react";
 import Layout from "@/components/ltr/layout/layout";
 import { getGlobalSettings } from "@/services/globalService";
