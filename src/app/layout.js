@@ -44,7 +44,7 @@ export async function generateMetadata() {
 
     return {
       metadataBase: new URL(siteUrl),
-      title: attrs.siteName || seo.metaTitle || 'Satyadhara Protidin',
+      title: attrs.siteName || seo.metaTitle || 'Shottyodhara Protidin',
       description: seo.metaDescription || attrs.siteDescription || 'সত্যধারা প্রতিদিন - সত্যের সন্ধানে সর্বদা',
       keywords: seo.keywords || 'news, portal, bangladesh, update',
       icons: faviconUrl ? {
@@ -53,21 +53,21 @@ export async function generateMetadata() {
         apple: [faviconUrl]
       } : defaultIcons,
       openGraph: {
-        title: attrs.siteName || seo.metaTitle || 'Satyadhara Protidin',
+        title: attrs.siteName || seo.metaTitle || 'Shottyodhara Protidin',
         description: seo.metaDescription || attrs.siteDescription || 'সত্যধারা প্রতিদিন - সত্যের সন্ধানে সর্বদা',
         images: metaImage ? [{ url: metaImage }] : [],
         type: 'website',
       },
       twitter: {
         card: 'summary_large_image',
-        title: attrs.siteName || seo.metaTitle || 'Satyadhara Protidin',
+        title: attrs.siteName || seo.metaTitle || 'Shottyodhara Protidin',
         description: seo.metaDescription || attrs.siteDescription || 'সত্যধারা প্রতিদিন - সত্যের সন্ধানে সর্বদা',
         images: metaImage ? [metaImage] : [],
       }
     };
   } catch (error) {
     return {
-      title: 'Satyadhara Protidin',
+      title: 'Shottyodhara Protidin',
       description: 'সত্যধারা প্রতিদিন - সত্যের সন্ধানে সর্বদা',
       icons: {
         icon: [

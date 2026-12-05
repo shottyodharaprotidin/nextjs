@@ -40,7 +40,7 @@ export async function generateMetadata({ params }) {
       title: metaTitle,
       description: metaDescription,
       url: articleUrl,
-      siteName: 'Satyadhara Protidin',
+      siteName: 'Shottyodhara Protidin',
       type: 'article',
       images: shareImage ? [shareImage] : [],
     },
