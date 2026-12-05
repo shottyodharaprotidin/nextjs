@@ -12,14 +12,16 @@ import { getHeaderInitialData } from '@/lib/header-initial-data';
 
 // Cache metadata for 5 minutes — avoids a Strapi hit on every page request
 const getCachedMetadata = unstable_cache(
-  async () => getGlobalSettings('bn'),
-  ['layout-metadata'],
+  async (locale) => getGlobalSettings(locale),
+  ['layout-metadata-by-locale'],
   { revalidate: 300, tags: ['strapi:global'] }
 );
 
 export async function generateMetadata() {
+  // Site title and description in the visitor's language (Bangla or English).
+  const locale = normalizeLocale((await cookies()).get('NEXT_LOCALE')?.value);
   try {
-    const globalRes = await getCachedMetadata();
+    const globalRes = await getCachedMetadata(locale);
     // Strapi v5 flat structure: fields are directly on data, no .attributes wrapper
     const attrs = globalRes?.data?.attributes || globalRes?.data || {};
     const seo = attrs.defaultSeo || {};
