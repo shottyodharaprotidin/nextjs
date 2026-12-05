@@ -1,135 +1,105 @@
-
 "use client";
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import ScrollToTopUI from '../scroll-to-top/scroll-to-top';
 import { useBackgroundImageLoader } from '../use-background-image/use-background-image';
-import { getTags, getMenuItems, getGlobalSettings } from '@/services/globalService';
+import { getMenuItems, getGlobalSettings } from '@/services/globalService';
 import { subscribeNewsletter } from '@/services/newsletterService';
 import { getStrapiMedia, toBengaliNumber } from '@/lib/strapi';
 import { useLanguage } from '@/lib/LanguageContext';
-
-// Strip all tags except a safe inline subset from CMS HTML strings.
-function sanitizeCmsHtml(html) {
-  if (!html || typeof html !== 'string') return '';
-  return html.replace(/<(?!\/?(?:a|b|i|em|strong|br|span)\b)[^>]*>/gi, '');
-}
+import './footer.css';
 
 const dictionary = {
   en: {
-    description: "Satyadhara Pratidin - Always in search of truth. We are committed to serving neutral and objective news.",
-    subscribe: {
-      placeholder: "Enter your email address",
-      btn: "Subscribe",
-      text: "By subscribing you agree to our",
-      privacy: "Privacy Policy",
-      agree: "."
-    },
-    app: {
-      title: "Download App",
-      text: "Scan QR code and download our app."
-    },
-    social: "Social Contact",
-    socialLinks: {
-      fb: "Facebook",
-      tw: "Twitter",
-      yt: "Youtube",
-      ig: "Instagram"
-    },
-    category: "Category",
-    hotTopics: "Popular Topics",
-    noMenuItems: "No Menu Items",
-    copyright: "Copyright: \u00A9 2026 Satyadhara Pratidin",
-    links: {
-      privacy: "Privacy",
-      contact: "Contact",
-      donation: "Donation",
-      faq: "FAQ"
-    },
+    description: "Satyadhara Pratidin is a daily newspaper of Bangladesh, committed to neutral and objective news.",
+    sections: "Sections",
+    follow: "Follow us",
     newsletter: {
+      title: "Newsletter",
+      intro: "Get the day's top stories in your inbox.",
+      placeholder: "Your email address",
+      btn: "Subscribe",
+      consentPrefix: "By subscribing you agree to our",
+      privacy: "Privacy Policy",
+      consentSuffix: ".",
       success: "Subscribed successfully!",
       duplicate: "This email is already subscribed.",
       turnstile: "Please complete the verification and try again.",
       forbidden: "Subscription is temporarily unavailable.",
       error: "Subscription failed. Please try again."
     },
-    contact: {
-      address: "Address",
-      email: "Email",
-      phone: "Phone"
-    },
     editorial: {
-      title: "Satyadhara Pratidin",
-      office: "Editorial Office",
-      address1: "House 12, Road 7, Dhanmondi",
-      address2: "Dhaka 1209, Bangladesh",
-      phone: "Phone: +880 1712-345678",
-      email: "Email: press@sottyodharaprotidin.com",
-      editor: "Editor:",
-      publisher: "Publisher:"
-    }
+      editor: "Editor",
+      publisher: "Publisher",
+      office: "Editorial office"
+    },
+    copyright: (year) => `© ${year} Satyadhara Pratidin. All rights reserved.`
   },
   bn: {
-    description: "সত্যধারা প্রতিদিন - সত্যের সন্ধানে সর্বদা। আমরা নিরপেক্ষ ও বস্তুনিষ্ঠ সংবাদ পরিবেশনে প্রতিশ্রুতিবদ্ধ।",
-    subscribe: {
-      placeholder: "আপনার ইমেইল ঠিকানা লিখুন",
-      btn: "সাবস্ক্রাইব",
-      text: "সাবস্ক্রাইব করার মাধ্যমে আপনি আমাদের",
-      privacy: "গোপনীয়তা নীতি",
-      agree: "তে সম্মত হচ্ছেন।"
-    },
-    app: {
-      title: "অ্যাপ ডাউনলোড করুন",
-      text: "কিউআর কোড স্ক্যান করুন এবং আমাদের অ্যাপ ডাউনলোড করুন।"
-    },
-    social: "সামাজিক যোগাযোগ",
-    socialLinks: {
-      fb: "ফেসবুক",
-      tw: "টুইটার",
-      yt: "ইউটিউব",
-      ig: "ইনস্টাগ্রাম"
-    },
-    category: "বিভাগ",
-    hotTopics: "জনপ্রিয় টপিক",
-    noMenuItems: "মেনু আইটেম নেই",
-    copyright: "স্বত্ব: \u00A9 ২০২৬ সত্যধারা প্রতিদিন",
-    links: {
-      privacy: "গোপনীয়তা",
-      contact: "যোগাযোগ",
-      donation: "অনুদান",
-      faq: "প্রশ্নাবলী"
-    },
+    description: "সত্যধারা প্রতিদিন বাংলাদেশের একটি দৈনিক পত্রিকা, নিরপেক্ষ ও বস্তুনিষ্ঠ সংবাদ পরিবেশনে প্রতিশ্রুতিবদ্ধ।",
+    sections: "সংবাদ বিভাগ",
+    follow: "আমাদের অনুসরণ করুন",
     newsletter: {
+      title: "নিউজলেটার",
+      intro: "দিনের গুরুত্বপূর্ণ খবর পেতে আমাদের নিউজলেটারে সাবস্ক্রাইব করুন।",
+      placeholder: "আপনার ইমেইল ঠিকানা",
+      btn: "সাবস্ক্রাইব",
+      consentPrefix: "সাবস্ক্রাইব করার মাধ্যমে আপনি আমাদের",
+      privacy: "গোপনীয়তা নীতি",
+      consentSuffix: "-তে সম্মত হচ্ছেন।",
       success: "সফলভাবে সাবস্ক্রাইব হয়েছে!",
       duplicate: "এই ইমেইল ইতিমধ্যে সাবস্ক্রাইব করা আছে।",
       turnstile: "যাচাইকরণ সম্পন্ন করে আবার চেষ্টা করুন।",
       forbidden: "সাবস্ক্রিপশন সাময়িকভাবে বন্ধ আছে।",
       error: "সাবস্ক্রিপশন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।"
     },
-    contact: {
-      address: "ঠিকানা",
-      email: "ইমেইল",
-      phone: "ফোন"
-    },
     editorial: {
-      title: "সত্যধারা প্রতিদিন",
-      office: "সম্পাদকীয় কার্যালয়",
-      address1: "হাউস ১২, রোড ৭, ধানমন্ডি",
-      address2: "ঢাকা ১২০৯, বাংলাদেশ",
-      phone: "ফোন: +৮৮০ ১৭১২-৩৪৫৬৭৮",
-      email: "ইমেইল: press@sottyodharaprotidin.com",
-      editor: "সম্পাদক:",
-      publisher: "প্রকাশক:"
-    }
+      editor: "সম্পাদক",
+      publisher: "প্রকাশক",
+      office: "সম্পাদকীয় কার্যালয়"
+    },
+    copyright: (year) => `© ${toBengaliNumber(String(year))} সত্যধারা প্রতিদিন। সর্বস্বত্ব সংরক্ষিত।`
   }
 };
 
-const Footer = ({ hideMiddleHeader = false }) => {
+// Demo values that shipped with the theme. They are never shown, even while
+// they are still stored in Strapi.
+const DEMO_VALUES = [
+  /house\s*12/i, /হাউস\s*১২/, /dhanmondi\s+dhaka\s+1209/i, /ধানমন্ডি\s+ঢাকা\s+১২০৯/,
+  /1712-?345678/, /১৭১২-?৩৪৫৬৭৮/, /sottyodhara/i,
+];
+
+// A CMS value worth showing. A leading label ("Editor:", "ফোন:") is removed;
+// an empty remainder or a demo value counts as no value.
+function realValue(value, labels = []) {
+  if (!value || typeof value !== 'string') return '';
+  let text = value.replace(/<[^>]*>/g, '').trim();
+  for (const label of labels) {
+    text = text.replace(new RegExp(`^${label}\\s*[:：]?\\s*`, 'i'), '').trim();
+  }
+  if (!text || DEMO_VALUES.some((re) => re.test(text))) return '';
+  return text;
+}
+
+const SOCIAL_ICONS = [
+  { test: /facebook\.com/i, icon: 'fa-brands fa-facebook-f', label: 'Facebook' },
+  { test: /(twitter\.com|\/\/(www\.)?x\.com)/i, icon: 'fa-brands fa-x-twitter', label: 'X' },
+  { test: /youtube\.com|youtu\.be/i, icon: 'fa-brands fa-youtube', label: 'YouTube' },
+  { test: /instagram\.com/i, icon: 'fa-brands fa-instagram', label: 'Instagram' },
+  { test: /linkedin\.com/i, icon: 'fa-brands fa-linkedin-in', label: 'LinkedIn' },
+  { test: /pinterest\./i, icon: 'fa-brands fa-pinterest-p', label: 'Pinterest' },
+  { test: /(rss|feed)/i, icon: 'fa-solid fa-rss', label: 'RSS' },
+];
+
+function socialIcon(url) {
+  return SOCIAL_ICONS.find((s) => s.test.test(url)) || { icon: 'fa-solid fa-link', label: url };
+}
+
+const Footer = () => {
   useBackgroundImageLoader();
   const { locale } = useLanguage();
   const isBanglaLocale = (locale || '').toLowerCase().startsWith('bn');
-  const t = dictionary[locale] || dictionary.bn;
-  const [hotTopics, setHotTopics] = useState([]);
+  const t = isBanglaLocale ? dictionary.bn : dictionary.en;
 
   const [footerData, setFooterData] = useState(null);
   const [globalSettings, setGlobalSettings] = useState(null);
@@ -177,14 +147,13 @@ const Footer = ({ hideMiddleHeader = false }) => {
 
   useEffect(() => {
     // Show cached footer data immediately while fresh data loads
-    const CACHE_KEY = `footerData:${locale}`;
+    const CACHE_KEY = `footerData:v2:${locale}`;
     const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
     try {
       const cached = window.localStorage.getItem(CACHE_KEY);
       if (cached) {
         const { data, ts } = JSON.parse(cached);
         if (Date.now() - ts < CACHE_TTL && data) {
-          setHotTopics(data.hotTopics || []);
           setFooterMenuItems(data.footerMenuItems || []);
           setFooterData(data.footerData || null);
           setGlobalSettings(data.globalSettings || null);
@@ -195,13 +164,11 @@ const Footer = ({ hideMiddleHeader = false }) => {
 
     const fetchData = async () => {
       try {
-        const [tagsResult, footerMenuResult, globalResult] = await Promise.allSettled([
-          getTags(12, locale),
+        const [footerMenuResult, globalResult] = await Promise.allSettled([
           getMenuItems('footer', locale),
           getGlobalSettings(locale),
         ]);
 
-        const tagRes = tagsResult.status === 'fulfilled' ? tagsResult.value : { data: [] };
         const footerMenuRes = footerMenuResult.status === 'fulfilled'
           ? footerMenuResult.value
           : { data: [], attributes: {} };
@@ -214,17 +181,14 @@ const Footer = ({ hideMiddleHeader = false }) => {
         const globalRaw = globalRes?.data || globalRes || null;
         const globalAttrs = globalRaw?.attributes || globalRaw;
 
-        setHotTopics(tagRes?.data || []);
         setFooterMenuItems(footerItems);
         setFooterData(footerAttrs);
         setGlobalSettings(globalAttrs);
 
-        // Save to localStorage cache
         try {
           window.localStorage.setItem(CACHE_KEY, JSON.stringify({
             ts: Date.now(),
             data: {
-              hotTopics: tagRes?.data || [],
               footerMenuItems: footerItems,
               footerData: footerAttrs,
               globalSettings: globalAttrs,
@@ -240,21 +204,35 @@ const Footer = ({ hideMiddleHeader = false }) => {
   }, [locale]);
 
   const footerAttrs = footerData?.attributes || footerData || {};
-  
-  // Determine which categories to use
-  const footerCategories = footerAttrs?.footerCategoryLinks || [];
-  
-  const displayCategories = footerCategories;
+  const categories = footerAttrs?.footerCategoryLinks || [];
 
-  // Split categories into two columns
-  const midIndex = Math.ceil(displayCategories.length / 2);
-  const leftCategories = displayCategories.slice(0, midIndex);
-  const rightCategories = displayCategories.slice(midIndex);
+  const description = globalSettings?.siteDescription || footerAttrs?.description || t.description;
 
-  const footerPrimaryText = footerAttrs?.description || t.description || '';
-  const hasBanglaFooterText = /[\u0980-\u09FF]/.test(footerPrimaryText);
-  const applyBanglaFooterClass = isBanglaLocale || hasBanglaFooterText;
-  const noMenuItemsLabel = footerAttrs?.noMenuItemsText || t.noMenuItems;
+  // Social profiles: the site-wide URLs first, the footer's own list otherwise.
+  const globalSocialUrls = [
+    globalSettings?.socialFacebookUrl,
+    globalSettings?.socialTwitterUrl,
+    globalSettings?.socialYoutubeUrl,
+    globalSettings?.socialInstagramUrl,
+    globalSettings?.socialLinkedinUrl,
+    globalSettings?.socialPinterestUrl,
+    globalSettings?.socialRssUrl,
+  ].filter((u) => u && /^https?:\/\//i.test(u));
+  const socialUrls = globalSocialUrls.length > 0
+    ? globalSocialUrls
+    : (footerAttrs?.socialLinks || []).map((l) => l?.url).filter((u) => u && /^https?:\/\//i.test(u));
+
+  // Editorial details: only real values (demo text and bare labels are dropped).
+  const editorName = realValue(footerAttrs?.editorialEditor, ['Editor', 'সম্পাদক']);
+  const publisherName = realValue(footerAttrs?.editorialPublisher, ['Publisher', 'প্রকাশক']);
+  const address = [footerAttrs?.editorialAddress1, footerAttrs?.editorialAddress2]
+    .map((v) => realValue(v))
+    .filter(Boolean)
+    .join(' ');
+  const phone = realValue(footerAttrs?.editorialPhone, ['Phone', 'ফোন']);
+  const email = realValue(footerAttrs?.editorialEmail, ['Email', 'ইমেইল']);
+  const hasEditorial = editorName || publisherName || address || phone || email;
+
   const newsletterMessages = {
     success: footerAttrs?.newsletterSuccessText || t.newsletter.success,
     duplicate: footerAttrs?.newsletterDuplicateText || t.newsletter.duplicate,
@@ -262,250 +240,139 @@ const Footer = ({ hideMiddleHeader = false }) => {
     forbidden: footerAttrs?.newsletterForbiddenText || t.newsletter.forbidden,
     error: footerAttrs?.newsletterErrorText || t.newsletter.error,
   };
-  const newsletterPrivacyLabel = footerAttrs?.newsletterPrivacyLabel || t.subscribe.privacy;
-  const newsletterFallbackPrefix = footerAttrs?.newsletterTextPrefix || t.subscribe.text;
-  const newsletterFallbackSuffix = footerAttrs?.newsletterTextSuffix || t.subscribe.agree;
-  const socialFallbackLabels = {
-    fb: footerAttrs?.socialFacebookLabel || t.socialLinks.fb,
-    tw: footerAttrs?.socialTwitterLabel || t.socialLinks.tw,
-    yt: footerAttrs?.socialYoutubeLabel || t.socialLinks.yt,
-    ig: footerAttrs?.socialInstagramLabel || t.socialLinks.ig,
+
+  const menuLinks = footerMenuItems
+    .map((item) => {
+      const data = item.attributes || item;
+      const url = data.url || '#';
+      const href = url.startsWith('http') || url === '#' ? url : (url.startsWith('/') ? url : `/${url}`);
+      return { id: data.id, title: data.title, href };
+    })
+    .filter((l) => l.title);
+  const privacyHref = menuLinks.find((l) => /privacy|গোপনীয়তা/i.test(`${l.title} ${l.href}`))?.href || '/privacy-policy';
+
+  const handleSubscribe = async (e) => {
+    e.preventDefault();
+    if (!newsletterEmail || newsletterSubmitting) return;
+    setNewsletterSubmitting(true);
+    setNewsletterMessage(null);
+    const result = await subscribeNewsletter(newsletterEmail, 'footer', turnstileToken);
+    if (result.success) {
+      setNewsletterSuccess(true);
+      setNewsletterMessage(newsletterMessages.success);
+      setNewsletterEmail('');
+      if (window.turnstile && turnstileRef.current) {
+        window.turnstile.reset(turnstileRef.current);
+        setTurnstileToken(null);
+      }
+    } else {
+      setNewsletterSuccess(false);
+      setNewsletterMessage(newsletterMessages[result.error] || newsletterMessages.error);
+    }
+    setNewsletterSubmitting(false);
   };
+
+  const year = new Date().getFullYear();
 
   return (
     <>
-       <ScrollToTopUI/>
-      {/* *** START FOOTER *** */}
-      <footer
-        id="footer"
-        className={`main-footer ${applyBanglaFooterClass ? 'footer-locale-bn' : ''}`}
-        style={footerAttrs?.backgroundImage ? {
-          backgroundImage: `url(${getStrapiMedia(footerAttrs?.backgroundImage)})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat'
-        } : {}}
-      >
-        <div className="container position-relative z-1">
-          <div className="g-3 row">
-            <div className="col-md-3">
-              <img
-                src={getStrapiMedia(footerAttrs?.logo, "/assets/images/logo-white.png")}
-                alt="footer logo"
-                className="img-fluid"
-              />
+      <ScrollToTopUI />
+      <footer id="footer" className={`sp-footer ${isBanglaLocale ? 'sp-footer-bn' : 'sp-footer-en'}`}>
+        <div className="container">
+          <div className="sp-footer-grid">
+            {/* Brand */}
+            <div className="sp-footer-brand">
+              <Link href="/" className="sp-footer-logo" aria-label="Home">
+                <img
+                  src={getStrapiMedia(footerAttrs?.logo, "/assets/images/logo-white.png")}
+                  alt={isBanglaLocale ? 'সত্যধারা প্রতিদিন' : 'Satyadhara Pratidin'}
+                />
+              </Link>
+              <p className="sp-footer-about">{description}</p>
+
+              {hasEditorial && (
+                <dl className="sp-footer-editorial">
+                  {editorName && (<div><dt>{t.editorial.editor}</dt><dd>{editorName}</dd></div>)}
+                  {publisherName && (<div><dt>{t.editorial.publisher}</dt><dd>{publisherName}</dd></div>)}
+                  {address && (<div><dt>{t.editorial.office}</dt><dd>{address}</dd></div>)}
+                  {phone && (<div><dt><i className="fa-solid fa-phone" aria-hidden="true" /></dt><dd><a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a></dd></div>)}
+                  {email && (<div><dt><i className="fa-regular fa-envelope" aria-hidden="true" /></dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>)}
+                </dl>
+              )}
+
+              {socialUrls.length > 0 && (
+                <div className="sp-footer-social" aria-label={t.follow}>
+                  {socialUrls.map((url) => {
+                    const s = socialIcon(url);
+                    return (
+                      <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label}>
+                        <i className={s.icon} aria-hidden="true" />
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-            <div className="col-md-5">
-              <p className="text-white mb-0 footer-description">
-                {footerAttrs?.description || t.description}
+
+            {/* Sections */}
+            {categories.length > 0 && (
+              <nav className="sp-footer-sections" aria-label={footerAttrs?.categoryTitle || t.sections}>
+                <h5 className="sp-footer-heading">{footerAttrs?.categoryTitle || t.sections}</h5>
+                <ul>
+                  {categories.map((cat, i) => (
+                    <li key={i}>
+                      <Link href={cat.url || '#'}>{cat.title || cat.attributes?.name || cat.name}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+
+            {/* Newsletter */}
+            <div className="sp-footer-newsletter">
+              <h5 className="sp-footer-heading">{t.newsletter.title}</h5>
+              <p className="sp-footer-muted">{t.newsletter.intro}</p>
+              <form onSubmit={handleSubscribe} className="sp-footer-form">
+                <input
+                  type="email"
+                  aria-label={t.newsletter.placeholder}
+                  placeholder={t.newsletter.placeholder}
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  required
+                />
+                <button type="submit" disabled={newsletterSubmitting}>
+                  {newsletterSubmitting ? '…' : t.newsletter.btn}
+                </button>
+              </form>
+              {turnstileSiteKey && <div className="sp-footer-turnstile" ref={turnstileRef}></div>}
+              {newsletterMessage && (
+                <p className={`sp-footer-status ${newsletterSuccess ? 'is-ok' : 'is-warn'}`} role="status">
+                  {newsletterMessage}
+                </p>
+              )}
+              <p className="sp-footer-consent">
+                {t.newsletter.consentPrefix}{' '}
+                <Link href={privacyHref}>{t.newsletter.privacy}</Link>
+                {t.newsletter.consentSuffix}
               </p>
             </div>
-            <div className="col-md-4">
-              {/* Newsletter Form */}
-              <form className="row row-cols-lg-auto g-2 align-items-center justify-content-end" onSubmit={async (e) => {
-                e.preventDefault();
-                if (!newsletterEmail || newsletterSubmitting) return;
-                setNewsletterSubmitting(true);
-                setNewsletterMessage(null);
-                const result = await subscribeNewsletter(newsletterEmail, 'footer', turnstileToken);
-                if (result.success) {
-                  setNewsletterSuccess(true);
-                  setNewsletterMessage(newsletterMessages.success);
-                  setNewsletterEmail('');
-                  // Reset Turnstile
-                  if (window.turnstile && turnstileRef.current) {
-                    window.turnstile.reset(turnstileRef.current);
-                    setTurnstileToken(null);
-                  }
-                } else if (result.error === 'duplicate') {
-                  setNewsletterSuccess(false);
-                  setNewsletterMessage(newsletterMessages.duplicate);
-                } else if (result.error === 'turnstile') {
-                  setNewsletterSuccess(false);
-                  setNewsletterMessage(newsletterMessages.turnstile);
-                } else if (result.error === 'forbidden') {
-                  setNewsletterSuccess(false);
-                  setNewsletterMessage(newsletterMessages.forbidden);
-                } else {
-                  setNewsletterSuccess(false);
-                  setNewsletterMessage(newsletterMessages.error);
-                }
-                setNewsletterSubmitting(false);
-              }}>
-                <div className="col-12">
-                    <input
-                      type="email"
-                      className="form-control"
-                      placeholder={footerAttrs?.newsletterPlaceholder || t.subscribe.placeholder}
-                      value={newsletterEmail}
-                      onChange={(e) => setNewsletterEmail(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="col-12">
-                    <button type="submit" className="btn btn-news m-0" disabled={newsletterSubmitting}>
-                      {newsletterSubmitting ? '...' : (footerAttrs?.newsletterButtonText || t.subscribe.btn)}
-                    </button>
-                </div>
-                {turnstileSiteKey && (
-                  <div className="col-12 mt-2">
-                    <div ref={turnstileRef}></div>
-                  </div>
-                )}
-                <div className="form-text mt-2 text-white footer-newsletter-text">
-                  {(() => {
-                    const text = footerAttrs?.newsletterText;
-                    // Find Privacy link from menu
-                    const privacyItem = footerMenuItems.find(item => 
-                      (item.attributes?.title || item.title || '').toLowerCase().includes('privacy')
-                    );
-                    const privacyUrl = privacyItem?.attributes?.url || privacyItem?.url || "#";
-
-                    if (text) {
-                      const placeholder = "[privacy_policy]";
-                      if (text.includes(placeholder)) {
-                        const parts = text.split(placeholder);
-                        return (
-                          <>
-                            {parts[0]}
-                            <Link href={privacyUrl} className="text-decoration-underline text-primary">
-                              {newsletterPrivacyLabel}
-                            </Link>
-                            {parts[1]}
-                          </>
-                        );
-                      }
-                      return <span dangerouslySetInnerHTML={{ __html: sanitizeCmsHtml(text) }} />;
-                    }
-                    return (
-                      <>
-                        {newsletterFallbackPrefix}
-                        <Link href={privacyUrl} className="text-decoration-underline text-primary ms-1">
-                          {newsletterPrivacyLabel}
-                        </Link>
-                        {newsletterFallbackSuffix}
-                      </>
-                    );
-                  })()}
-                </div>
-                {newsletterMessage && (
-                  <div className={`form-text mt-2 ${newsletterSuccess ? 'text-success' : 'text-warning'}`}>
-                    {newsletterMessage}
-                  </div>
-                )}
-              </form>
-            </div>
           </div>
-          <hr className="mt-5 mb-4" />
-          <div className="footer-main-grid">
-            {/* START FOOTER BOX (Address) */}
-            <div className="footer-box py-4 footer-address-box">
-              <h5 className="wiget-title">{footerAttrs?.editorialName || t.editorial.title}</h5>
-              <div className="text-white footer-editorial">
-                <p className="mb-0">{footerAttrs?.editorialOffice || t.editorial.office}</p>
-                <p className="mb-0">{footerAttrs?.editorialAddress1 || t.editorial.address1}</p>
-                <p className="mb-0">{footerAttrs?.editorialAddress2 || t.editorial.address2}</p>
-                <p className="mb-0">{footerAttrs?.editorialPhone || t.editorial.phone}</p>
-                <p className="mb-0" style={{ whiteSpace: 'nowrap' }}>{footerAttrs?.editorialEmail || t.editorial.email}</p>
-                <p className="mb-0">{footerAttrs?.editorialEditor || t.editorial.editor}</p>
-                <p className="mb-0">{footerAttrs?.editorialPublisher || t.editorial.publisher}</p>
-              </div>
-            </div>
-            {/* END OF /. FOOTER BOX (Address) */}
+        </div>
 
-            {/* START FOOTER BOX (Social Contact - Dynamic) */}
-            <div className="footer-box py-4 footer-social-box">
-               <h5 className="wiget-title">{footerAttrs?.socialTitle || t.social}</h5>
-                <ul className="list-unstyled m-0 menu-services">
-                    {footerAttrs?.socialLinks && footerAttrs.socialLinks.length > 0 ? (
-                        footerAttrs.socialLinks.map((link, i) => (
-                            <li key={i}>
-                                <a href={link.url || "#"} target="_blank" rel="noopener noreferrer">
-                                    {link.title}
-                                </a>
-                            </li>
-                        ))
-                    ) : (
-                        <>
-                        <li><a href={globalSettings?.socialFacebookUrl || "#"} target="_blank" rel="noopener noreferrer">{socialFallbackLabels.fb}</a></li>
-                        <li><a href={globalSettings?.socialTwitterUrl || "#"} target="_blank" rel="noopener noreferrer">{socialFallbackLabels.tw}</a></li>
-                        <li><a href={globalSettings?.socialYoutubeUrl || "#"} target="_blank" rel="noopener noreferrer">{socialFallbackLabels.yt}</a></li>
-                        <li><a href={globalSettings?.socialInstagramUrl || "#"} target="_blank" rel="noopener noreferrer">{socialFallbackLabels.ig}</a></li>
-                        </>
-                    )}
-                </ul>
-            </div>
-            {/* END OF /. FOOTER BOX (Social Contact) */}
-
-            {/* START FOOTER BOX (Category) */}
-            <div className="footer-box py-4 footer-hide-mobile">
-              <h5 className="wiget-title">{footerAttrs?.categoryTitle || t.category}</h5>
-              <div className="row">
-                <div className="col-6">
-                  <ul className="list-unstyled m-0 menu-services">
-                    {leftCategories.map((cat, i) => (
-                      <li key={i}>
-                        <Link href={cat.url || '#'}>
-                          {cat.title || cat.attributes?.name || cat.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="col-6">
-                  <ul className="list-unstyled m-0 menu-services">
-                    {rightCategories.map((cat, i) => (
-                      <li key={i}>
-                        <Link href={cat.url || '#'}>
-                          {cat.title || cat.attributes?.name || cat.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-            {/* END OF /. FOOTER BOX (Category) */}
-
+        <div className="sp-footer-bottom">
+          <div className="container">
+            <p className="sp-footer-copy">{t.copyright(year)}</p>
+            {menuLinks.length > 0 && (
+              <ul className="sp-footer-links">
+                {menuLinks.map((l, i) => (
+                  <li key={l.id || i}><Link href={l.href}>{l.title}</Link></li>
+                ))}
+              </ul>
+            )}
           </div>
-
-
-
         </div>
       </footer>
-      {/* *** END OF /. FOOTER *** */}
-
-      {/* *** START SUB FOOTER *** */}
-      <div className={`sub-footer ${applyBanglaFooterClass ? 'footer-locale-bn' : ''}`}>
-        <div className="container">
-          <div className="align-items-center g-1 g-sm-3 row">
-            <div className="col text-center text-sm-start">
-              <div className="copy" dangerouslySetInnerHTML={{ __html: sanitizeCmsHtml(footerAttrs?.copyrightText || t.copyright) }}></div>
-            </div>
-            <div className="col-sm-auto">
-              <ul className="footer-nav list-unstyled text-center mb-0">
-                {footerMenuItems.length > 0 ? (
-                  footerMenuItems.map((item, index) => {
-                    const data = item.attributes || item;
-                    const title = data.title;
-                    const url = data.url || '#';
-                    const finalUrl = url.startsWith('http') || url === '#' ? url : (url.startsWith('/') ? url : `/${url}`);
-                    return (
-                        <li className="list-inline-item" key={data.id || index}>
-                            <Link href={finalUrl}>{title}</Link>
-                        </li>
-                    );
-                  })
-                ) : (
-                  <li className="list-inline-item">{noMenuItemsLabel}</li>
-                )}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-
     </>
   );
 };
