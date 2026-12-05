@@ -893,8 +893,8 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                                         <span className="fw-semibold">{locale === 'en' ? 'English' : 'বাংলা'}</span>
                                     </button>
                                     <ul className="dropdown-menu dropdown-menu-end">
-                                        <li><a className={`dropdown-item ${locale === 'bn' ? 'active' : ''}`} href="/bn"><span className="language-text">বাংলা</span></a></li>
-                                        <li><a className={`dropdown-item ${locale === 'en' ? 'active' : ''}`} href="/en"><span className="language-text">English</span></a></li>
+                                        <li><a className={`dropdown-item ${locale === 'bn' ? 'active' : ''}`} href="/lang/bn"><span className="language-text">বাংলা</span></a></li>
+                                        <li><a className={`dropdown-item ${locale === 'en' ? 'active' : ''}`} href="/lang/en"><span className="language-text">English</span></a></li>
                                     </ul>
                                 </div>
                             </div>
@@ -907,8 +907,8 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                                         <span className="fw-semibold">{locale === 'en' ? 'English' : 'বাংলা'}</span>
                                     </button>
                                     <ul className="dropdown-menu dropdown-menu-end">
-                                        <li><a className={`dropdown-item ${locale === 'bn' ? 'active' : ''}`} href="/bn"><span className="language-text">বাংলা</span></a></li>
-                                        <li><a className={`dropdown-item ${locale === 'en' ? 'active' : ''}`} href="/en"><span className="language-text">English</span></a></li>
+                                        <li><a className={`dropdown-item ${locale === 'bn' ? 'active' : ''}`} href="/lang/bn"><span className="language-text">বাংলা</span></a></li>
+                                        <li><a className={`dropdown-item ${locale === 'en' ? 'active' : ''}`} href="/lang/en"><span className="language-text">English</span></a></li>
                                     </ul>
                                 </div>
                             </div>
@@ -946,7 +946,7 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                         <div className="container">
                             <div className="align-items-center row">
                                 <div className="col-sm-4">
-                                    <Link href="/" className="header-logo">
+                                    <Link href={locale === 'en' ? '/en' : '/'} className="header-logo">
                                         <img
                                             src={headerLogo || "/assets/images/logo.png"}
                                             className="img-fluid header-logo"
@@ -988,7 +988,7 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                                         <div className="fs-5 fw-semibold weather-text d-flex align-items-center gap-2">
                                             {getWeatherIcon(weather.icon)} {weatherTempText}{weatherUnitText}
                                         </div>
-                                        <Link href="/" className="header-logo" >
+                                        <Link href={locale === 'en' ? '/en' : '/'} className="header-logo" >
                                             <img 
                                                 src={headerLogo || "/assets/images/logo.png"} 
                                                 alt="Logo" 
@@ -1001,8 +1001,8 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                                                 <div className="fw-semibold text-uppercase" style={{ fontSize: '13px' }}>{locale === 'en' ? 'En' : 'Bn'}</div>
                                             </button>
                                             <ul className="dropdown-menu">
-                                                <li><a className={`dropdown-item ${locale === 'bn' ? 'active' : ''}`} href="/bn"><span className="language-text">Bangla</span></a></li>
-                                                <li><a className={`dropdown-item ${locale === 'en' ? 'active' : ''}`} href="/en"><span className="language-text">English</span></a></li>
+                                                <li><a className={`dropdown-item ${locale === 'bn' ? 'active' : ''}`} href="/lang/bn"><span className="language-text">Bangla</span></a></li>
+                                                <li><a className={`dropdown-item ${locale === 'en' ? 'active' : ''}`} href="/lang/en"><span className="language-text">English</span></a></li>
                                             </ul>
                                         </div>
                                     </div>
@@ -1067,7 +1067,7 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                     </div>
                     <div className="container position-relative">
                         <div className="d-md-none flex-grow-1 ps-2 mobile-header-brand">
-                            <Link className="navbar-brand d-block mobile-header-brand__logo" href="/">
+                            <Link className="navbar-brand d-block mobile-header-brand__logo" href={locale === 'en' ? '/en' : '/'}>
                                 <img 
                                     src={headerLogo || "/assets/images/logo.png"} 
                                     alt="Logo" 
@@ -1179,7 +1179,7 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                         <div className={`collapse navbar-collapse`} id="navbarSupportedContent">
                             <div className="align-items-center border-bottom d-flex d-lg-none  justify-content-between mb-3 navbar-collapse__header pb-3">
                                 <div className="collapse-brand flex-shrink-0">
-                                    <Link href="/">
+                                    <Link href={locale === 'en' ? '/en' : '/'}>
                                         <img 
                                             src={headerLogo || "/assets/images/logo.png"} 
                                             alt="Logo" 
@@ -1219,7 +1219,7 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                     </div>
                     <div className="d-flex flex-column h-100">
                         <div className="">
-                            <Link href="/" className="d-inline-block my-3">
+                            <Link href={locale === 'en' ? '/en' : '/'} className="d-inline-block my-3">
                                 {sidebarData?.logo ? (
                                     <img src={getStrapiMedia(sidebarData.logo)} alt="Sidebar Logo" height={50} />
                                 ) : globalSettings?.data?.attributes?.favicon?.data ? (

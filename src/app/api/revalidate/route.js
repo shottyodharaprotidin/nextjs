@@ -48,7 +48,9 @@ export async function POST(request) {
     for (const path of WARM_PATHS) {
       for (const locale of WARM_LOCALES) {
         try {
-          await fetch(`http://127.0.0.1:${port}${path}`, {
+          // The English home page lives at /en (/ redirects English readers there).
+          const url = locale === 'en' && path === '/' ? '/en' : path;
+          await fetch(`http://127.0.0.1:${port}${url}`, {
             headers: { cookie: `NEXT_LOCALE=${locale}` },
             cache: 'no-store',
           });

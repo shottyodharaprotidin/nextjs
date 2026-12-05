@@ -282,7 +282,7 @@ const Footer = () => {
           <div className="sp-footer-grid">
             {/* Brand */}
             <div className="sp-footer-brand">
-              <Link href="/" className="sp-footer-logo" aria-label="Home">
+              <Link href={isBanglaLocale ? '/' : '/en'} className="sp-footer-logo" aria-label="Home">
                 <img
                   src={getStrapiMedia(footerAttrs?.logo, "/assets/images/logo-white.png")}
                   alt={isBanglaLocale ? 'সত্যধারা প্রতিদিন' : 'Shottyodhara Protidin'}
