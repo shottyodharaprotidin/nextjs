@@ -7,7 +7,8 @@ import HomeFeatureCarousal from "@/components/ltr/home-feature-carousal/home-fea
 import Layout from "@/components/ltr/layout/layout";
 import NewsTicker from "@/components/ltr/news-ticker-carousal/page";
 import useRemoveBodyClass from "@/components/ltr/useEffect-hook/useEffect-hook";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import "./home-sidebar-lists.css";
 import { getTopNewsArticles, getHeadlineArticles, getTopSliderArticles, getMiddleSliderArticles, getMostReadArticles, getPopularNewsArticles, getTechInnovationArticles, getEditorChoiceArticles, getRecentPostArticles, getLatestArticles, selectRecentReviewArticles } from "@/services/articleService";
@@ -240,8 +241,14 @@ export default function Home({ initialData = null }) {
   const displayEditor = editorPicks;
   const displayReviews = latestReviews;
 
+  // Locale the seed was last applied for: a new seed for the same locale is a
+  // background refresh (see auto-refresh below), not a fresh page.
+  const appliedSeedLocaleRef = useRef(null);
+
   useEffect(() => {
     if (!seed || seed.locale !== locale) return;
+    const isBackgroundRefresh = appliedSeedLocaleRef.current === locale;
+    appliedSeedLocaleRef.current = locale;
 
     setFeatured(seed.featured || []);
     setPopular(seed.popular || []);
@@ -261,6 +268,8 @@ export default function Home({ initialData = null }) {
     setAdsData(seed.adsData || null);
     setTrendingCategories(seed.trendingCategories || []);
     setSidebarCategories(seed.sidebarCategories || []);
+    // Keep the reader's place and their local weather when refreshing in the background.
+    if (isBackgroundRefresh) return;
     setWeatherData(seed.weatherData || {
       currentTemp: null,
       apparentTemp: null,
@@ -273,6 +282,27 @@ export default function Home({ initialData = null }) {
     });
     setCurrentPage(1);
   }, [seed, locale]);
+
+  // Auto-refresh: while the home page is open and visible, re-render it from the
+  // server every few minutes so newly published posts show up without a reload.
+  // Hidden tabs don't poll; returning to a stale tab refreshes at once.
+  const router = useRouter();
+  useEffect(() => {
+    const REFRESH_MS = 2 * 60 * 1000;
+    let lastRefresh = Date.now();
+    const maybeRefresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastRefresh < REFRESH_MS) return;
+      lastRefresh = Date.now();
+      router.refresh();
+    };
+    const timer = setInterval(maybeRefresh, 15 * 1000);
+    document.addEventListener('visibilitychange', maybeRefresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', maybeRefresh);
+    };
+  }, [router]);
 
   const handlePageChange = (page, totalPages) => {
     if (page < 1 || page > totalPages) return;
