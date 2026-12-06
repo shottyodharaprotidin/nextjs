@@ -1,0 +1,285 @@
+/* Header: top bar and masthead (logo row). The navigation bar keeps its own styles. */
+
+.main-header {
+    --sp-accent: #eb0254;
+    --sp-ink: #1f2029;
+    --sp-muted: #6b6d7a;
+    --sp-line: #ececf1;
+}
+
+/* ---------- Top bar ---------- */
+.main-header .header-top.sp-topbar {
+    background: #15161c;
+    height: 36px;
+    padding: 0;
+    border-bottom: 0 !important;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 13px;
+}
+
+.sp-topbar__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.sp-topbar__left,
+.sp-topbar__right,
+.sp-topbar__meta {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+}
+
+.sp-topbar__date {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    letter-spacing: 0.1px;
+}
+
+.header-locale-bn .sp-topbar__date,
+.header-locale-bn .sp-topbar__weather {
+    font-size: 15px;
+}
+
+.sp-topbar__dot {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin: 0 10px;
+    border-radius: 50%;
+    background: var(--sp-accent);
+}
+
+.sp-topbar__weather {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 18px;
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    white-space: nowrap;
+}
+
+.sp-topbar__weather svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.sp-topbar__links {
+    display: flex;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sp-topbar__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255, 255, 255, 0.78);
+    text-decoration: none;
+}
+
+.sp-topbar__links a:hover {
+    color: #fff;
+}
+
+.sp-social {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sp-social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 13px;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sp-social a:hover,
+.sp-social a:focus-visible {
+    background: var(--sp-accent);
+    color: #fff;
+}
+
+.sp-lang {
+    display: flex;
+    align-items: center;
+    padding: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+}
+
+.sp-lang a {
+    padding: 2px 11px;
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 18px;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sp-lang a:hover {
+    color: #fff;
+}
+
+.sp-lang a.is-active {
+    background: #fff;
+    color: var(--sp-ink);
+}
+
+/* ---------- Masthead (logo row) ---------- */
+.main-header .header-mid.sp-masthead {
+    height: auto;
+    padding: 16px 0 14px;
+    background: #fff;
+}
+
+.sp-masthead__grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+}
+
+.sp-masthead__left {
+    justify-self: start;
+}
+
+.sp-masthead__right {
+    justify-self: end;
+}
+
+.sp-masthead__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.sp-masthead__logo {
+    display: block;
+    line-height: 0;
+}
+
+.sp-masthead__logo img {
+    width: auto;
+    height: 62px;
+    max-width: 260px;
+    object-fit: contain;
+}
+
+.sp-masthead__tagline {
+    color: var(--sp-muted);
+    font-size: 12px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+}
+
+.header-locale-bn .sp-masthead__tagline {
+    font-size: 14px;
+    letter-spacing: 0.4px;
+    text-transform: none;
+}
+
+.sp-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 16px 9px 14px;
+    border: 1px solid var(--sp-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sp-ink);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.header-locale-bn .sp-menu-btn {
+    font-size: 16px;
+}
+
+.sp-menu-btn #nav-icon {
+    display: block;
+    width: 20px;
+    height: 14px;
+    flex: 0 0 20px;
+}
+
+.sp-menu-btn:hover,
+.sp-menu-btn:focus-visible {
+    border-color: var(--sp-accent);
+    color: var(--sp-accent);
+}
+
+.sp-menu-btn:hover #nav-icon span,
+.sp-menu-btn:focus-visible #nav-icon span {
+    background: var(--sp-accent);
+}
+
+.sp-epaper-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: var(--sp-accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.header-locale-bn .sp-epaper-btn {
+    font-size: 16px;
+}
+
+.sp-epaper-btn:hover,
+.sp-epaper-btn:focus-visible {
+    background: #c80047;
+    color: #fff;
+}
+
+/* ---------- Dark theme ---------- */
+[data-theme=skin-dark] .main-header .header-top.sp-topbar {
+    background: #101115;
+}
+
+[data-theme=skin-dark] .main-header .header-mid.sp-masthead {
+    background: #141414;
+}
+
+[data-theme=skin-dark] .sp-masthead__tagline {
+    color: #9a9cab;
+}
+
+[data-theme=skin-dark] .sp-menu-btn {
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+[data-theme=skin-dark] .sp-menu-btn:hover {
+    border-color: var(--sp-accent);
+    color: var(--sp-accent);
+}

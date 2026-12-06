@@ -12,6 +12,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { localizePath, stripLocale } from '@/lib/locale-path';
 import { useHeaderData } from '@/lib/HeaderDataContext';
 import ThemeChanger from '../style-selectors/style-selector';
+import './header.css';
 
 const WiDaySunny = dynamic(() => import('weather-icons-react').then((mod) => mod.WiDaySunny), { ssr: false });
 const WiDayCloudy = dynamic(() => import('weather-icons-react').then((mod) => mod.WiDayCloudy), { ssr: false });
@@ -257,10 +258,8 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
     };
 
     useEffect(() => {
-        // Set current date on mount to avoid hydration mismatch, including Bangla Date
-        if (!currentDate) {
-            setCurrentDate(formatDate(new Date().toISOString(), locale, true));
-        }
+        // Use the reader's own date (the server copy may be from a cached page)
+        setCurrentDate(formatDate(new Date().toISOString(), locale, true));
 
         // Update document title and html lang when locale changes
         if (typeof document !== 'undefined') {
@@ -284,24 +283,17 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
     useEffect(() => {
         const dismissOverlay = document.querySelector('#dismiss');
         const overlay = document.querySelector('.overlay');
-        const navIcon = document.querySelector('#nav-icon');
 
         if (dismissOverlay && overlay) {
             dismissOverlay.addEventListener('click', closeSidebar);
             overlay.addEventListener('click', closeSidebar);
         }
 
-        if (navIcon) {
-            navIcon.addEventListener('click', toggleSidebar);
-        }
 
         return () => {
             if (dismissOverlay && overlay) {
                 dismissOverlay.removeEventListener('click', closeSidebar);
                 overlay.removeEventListener('click', closeSidebar);
-            }
-            if (navIcon) {
-                navIcon.removeEventListener('click', toggleSidebar);
             }
         };
     }, [isSidebarActive, isOverlayActive]);
@@ -686,6 +678,33 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
         return currentDate;
     };
 
+    // Top bar date: "রবিবার, ৬ ডিসেম্বর ২০২৬ · ২২ অগ্রহায়ণ ১৪৩৩" / "Sunday, December 6, 2026"
+    const topDate = (() => {
+        if (!currentDate) return null;
+        const parts = currentDate.split(', ');
+        if (locale === 'en' || parts.length < 3) return currentDate;
+        return (
+            <>
+                {parts[0]}, {parts[1]}
+                <span className="sp-topbar__dot" aria-hidden="true" />
+                {parts.slice(2).join(', ')}
+            </>
+        );
+    })();
+
+    const topLinks = [...(headerTopData?.leftMenu || []), ...(headerTopData?.rightMenu || [])];
+    const socialLinks = headerTopData?.socialLinks?.length > 0 ? (
+        <ul className="sp-social">
+            {headerTopData.socialLinks.map((item, i) => (
+                <li key={i}>
+                    <Link href={item.url || '#'} target="_blank" rel="noopener noreferrer" aria-label={item.icon}>
+                        <i className={`fab fa-${item.icon}`} aria-hidden="true" />
+                    </Link>
+                </li>
+            ))}
+        </ul>
+    ) : null;
+
     const normalizedMenuItems = normalizeMenuCollection(menuItems);
     const normalizedMobileMenuItems = normalizeMenuCollection(mobileMenuItems);
 
@@ -849,47 +868,47 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
         <>
             <header className={`main-header header-locale-${locale} home-nine`}>
                 {/* START HEADER TOP */}
-                <div className="header-top border-bottom" style={{ height: '34px', display: 'flex', alignItems: 'center' }}>
+                <div className="header-top sp-topbar">
                     <div className="container h-100">
-                        <div className="row h-100 align-items-center">
-                            <div className="col h-100 d-flex align-items-center">
-                                {/* Start top left menu */}
-                                <div className="d-flex top-left-menu">
-                                    <ul className="align-items-center d-flex flex-wrap">
-                                        {headerTopData?.socialLinks?.length > 0 && (
-                                        <li>
-                                            {/* Start header social */}
-                                            <div className="header-social">
-                                                <ul className="align-items-center d-flex gap-2">
-                                                    {headerTopData.socialLinks.map((item, i) => (
-                                                    <li key={i}>
-                                                        <Link href={item.url || '#'} target="_blank">
-                                                            <i className={`fab fa-${item.icon}`} />
-                                                        </Link>
-                                                    </li>
-                                                    ))}
-                                                </ul>
-                                            </div>
-                                            {/* End of /. header social */}
-                                        </li>
-                                        )}
-                                        {headerTopData?.leftMenu?.map((item, i) => (
-                                        <li className="d-none d-sm-block" key={i}>
-                                            <Link href={item.url || "#"}>
-                                                {item.icon && (
-                                                    <i className={`fa fa-${item.icon}`} title={item.label}></i>
-                                                )}
-                                                <span>{item.label}</span>
-                                            </Link>
-                                        </li>
+                        <div className="sp-topbar__inner">
+                            <div className="sp-topbar__left">
+                                {/* Date and weather (desktop) */}
+                                <div className="sp-topbar__meta d-none d-md-flex">
+                                    {topDate && <span className="sp-topbar__date">{topDate}</span>}
+                                    {hasWeatherTemp && (
+                                        <span className="sp-topbar__weather">
+                                            {getWeatherIcon(weather.icon)}
+                                            <span>{weatherTempText}{weatherUnitText}</span>
+                                        </span>
+                                    )}
+                                </div>
+                                {/* Social links (mobile) */}
+                                <div className="d-md-none">{socialLinks}</div>
+                            </div>
+
+                            <div className="sp-topbar__right">
+                                {topLinks.length > 0 && (
+                                    <ul className="sp-topbar__links d-none d-md-flex">
+                                        {topLinks.map((item, i) => (
+                                            <li key={i}>
+                                                <Link href={item.url || '#'}>
+                                                    {item.icon && <i className={`fa fa-${item.icon}`} aria-hidden="true" />}
+                                                    <span>{item.label}</span>
+                                                </Link>
+                                            </li>
                                         ))}
                                     </ul>
+                                )}
+                                <div className="d-none d-md-flex">{socialLinks}</div>
+
+                                {/* Language switch (desktop) */}
+                                <div className="sp-lang d-none d-md-flex" role="group" aria-label="Language">
+                                    <a href="/lang/bn" className={locale === 'bn' ? 'is-active' : ''} aria-current={locale === 'bn' ? 'true' : undefined} lang="bn">বাংলা</a>
+                                    <a href="/lang/en" className={locale === 'en' ? 'is-active' : ''} aria-current={locale === 'en' ? 'true' : undefined} lang="en">English</a>
                                 </div>
-                                {/* End of /. top left menu */}
-                            </div>
-                            {/* Language Switcher - Mobile Only (right) */}
-                            <div className="col-auto h-100 d-flex d-lg-none align-items-center ms-auto me-2">
-                                <div className="dropdown language-dropdown">
+
+                                {/* Language switch (mobile) */}
+                                <div className="dropdown language-dropdown d-md-none">
                                     <button className="btn p-0 dropdown-toggle d-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" style={{ color: '#fff', fontSize: '0.75rem', letterSpacing: '0.4px', textTransform: 'uppercase' }}>
                                         <i className="fa-solid fa-earth-americas" />
                                         <span className="fw-semibold">{locale === 'en' ? 'English' : 'বাংলা'}</span>
@@ -900,45 +919,8 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                                     </ul>
                                 </div>
                             </div>
-                            {/* end of /. Language Switcher */}
-                            {/* Language Switcher - Desktop */}
-                            <div className={`col-auto h-100 d-none d-lg-flex align-items-center ${headerTopData?.rightMenu?.length > 0 ? '' : 'ms-auto'}`}>
-                                <div className="dropdown language-dropdown">
-                                    <button className="btn p-0 dropdown-toggle d-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" style={{ color: '#fff', fontSize: '0.781rem', letterSpacing: '0.5px', textTransform: 'uppercase' }}>
-                                        <i className="fa-solid fa-earth-americas" />
-                                        <span className="fw-semibold">{locale === 'en' ? 'English' : 'বাংলা'}</span>
-                                    </button>
-                                    <ul className="dropdown-menu dropdown-menu-end">
-                                        <li><a className={`dropdown-item ${locale === 'bn' ? 'active' : ''}`} href="/lang/bn"><span className="language-text">বাংলা</span></a></li>
-                                        <li><a className={`dropdown-item ${locale === 'en' ? 'active' : ''}`} href="/lang/en"><span className="language-text">English</span></a></li>
-                                    </ul>
-                                </div>
-                            </div>
-                            {/* end of /. Language Switcher */}
-                            {/* Start header top right menu */}
-                            {headerTopData?.rightMenu?.length > 0 && (
-                            <div className="col-auto h-100 ms-auto d-flex align-items-center">
-                                <div className="header-right-menu">
-                                    <ul className="d-flex justify-content-end">
-                                        {headerTopData.rightMenu.map((item, i) => (
-                                        <li key={i}>
-                                            <Link href={item.url || "#"}>
-                                                {item.icon && (
-                                                    <i className={`fa fa-${item.icon}`} title={item.label}></i>
-                                                )}
-                                                <span>{item.label}</span>
-                                            </Link>
-                                        </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            </div>
-                            )}
-                            {/* end of /. header top right menu */}
                         </div>
-                        {/* end of /. row */}
                     </div>
-                    {/* end of /. container */}
                 </div>
                 {/* END HEADER TOP */}
 
@@ -973,43 +955,44 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                         </div>
                     </div>
                 ) : (
-                    <div className="d-md-block d-none header-mid" style={{height : "96px"}}>
-                        <div className="container h-100">
-                            <div className="align-items-center row justify-content-center h-100">
-                                <div className="col">
-                                    <div className="hstack gap-3">
-                                        <div id="nav-icon" className={isSidebarActive ? 'open' : ''}>
+                    <div className="d-md-block d-none header-mid sp-masthead">
+                        <div className="container">
+                            <div className="sp-masthead__grid">
+                                <div className="sp-masthead__left">
+                                    <button
+                                        type="button"
+                                        className="sp-menu-btn"
+                                        onClick={toggleSidebar}
+                                        aria-expanded={isSidebarActive}
+                                        aria-controls="sidebar"
+                                    >
+                                        <span id="nav-icon" className={isSidebarActive ? 'open' : ''} aria-hidden="true">
                                             <span /> <span /> <span />
-                                        </div>
-                                        <div className="vr" />
-                                        <span className="fw-semibold text-uppercase menu-text">All Section</span>
-                                    </div>
+                                        </span>
+                                        <span className="sp-menu-btn__label">{locale === 'en' ? 'All Sections' : 'সব বিভাগ'}</span>
+                                    </button>
                                 </div>
-                                <div className="col-auto">
-                                    <div className="align-items-center d-flex gap-3">
-                                        <div className="fs-5 fw-semibold weather-text d-flex align-items-center gap-2">
-                                            {getWeatherIcon(weather.icon)} {weatherTempText}{weatherUnitText}
-                                        </div>
-                                        <Link href={locale === 'en' ? '/en' : '/'} className="header-logo" >
-                                            <img 
-                                                src={headerLogo || "/assets/images/logo.png"} 
-                                                alt="Logo" 
-                                                style={{ width: '210px', height: '56px', objectFit: 'contain' }}
-                                            />
-                                        </Link>
-                                        <div className="dropdown language-dropdown">
-                                            <button className="btn p-0 dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                <i className="fa-solid fa-earth-americas" />
-                                                <div className="fw-semibold text-uppercase" style={{ fontSize: '13px' }}>{locale === 'en' ? 'En' : 'Bn'}</div>
-                                            </button>
-                                            <ul className="dropdown-menu">
-                                                <li><a className={`dropdown-item ${locale === 'bn' ? 'active' : ''}`} href="/lang/bn"><span className="language-text">Bangla</span></a></li>
-                                                <li><a className={`dropdown-item ${locale === 'en' ? 'active' : ''}`} href="/lang/en"><span className="language-text">English</span></a></li>
-                                            </ul>
-                                        </div>
-                                    </div>
+
+                                <div className="sp-masthead__brand">
+                                    <Link href={locale === 'en' ? '/en' : '/'} className="sp-masthead__logo" aria-label={locale === 'en' ? 'Shottyodhara Protidin home' : 'সত্যধারা প্রতিদিন প্রথম পাতা'}>
+                                        <img
+                                            src={headerLogo || "/assets/images/logo.png"}
+                                            alt={locale === 'en' ? 'Shottyodhara Protidin' : 'সত্যধারা প্রতিদিন'}
+                                            width={240}
+                                            height={64}
+                                        />
+                                    </Link>
+                                    <span className="sp-masthead__tagline">
+                                        {locale === 'en' ? 'Always in Search of Truth' : 'সত্যের সাথে, সত্যের পথে'}
+                                    </span>
                                 </div>
-                                <div className={`col text-end date-text ${locale === 'bn' ? 'date-text-bn text-uppercase' : 'date-text-en'}`}>{renderDate()}</div>
+
+                                <div className="sp-masthead__right">
+                                    <Link href="/epaper" className="sp-epaper-btn">
+                                        <i className="fa-regular fa-newspaper" aria-hidden="true" />
+                                        <span>{locale === 'en' ? 'E-Paper' : 'ই-পেপার'}</span>
+                                    </Link>
+                                </div>
                             </div>
                         </div>
                     </div>

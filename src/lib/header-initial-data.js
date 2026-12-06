@@ -72,5 +72,7 @@ const getCachedHeaderInitialData = unstable_cache(async (locale = 'bn') => {
 }, ['header-initial-data'], { revalidate: 300, tags: ['strapi:global', 'strapi:categories'] });
 
 export async function getHeaderInitialData(locale = 'bn') {
-  return getCachedHeaderInitialData(locale);
+  const data = await getCachedHeaderInitialData(locale);
+  // The date is not cached with the rest, so it never shows an old day.
+  return { ...data, headerCurrentDate: formatDate(new Date().toISOString(), locale, true) };
 }
