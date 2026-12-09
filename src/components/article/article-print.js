@@ -24,12 +24,10 @@ const LABELS = {
     print: "প্রিন্ট",
     printTitle: "সংবাদটি প্রিন্ট করুন",
     docLabel: "প্রকাশিত সংবাদের মুদ্রিত অনুলিপি",
-    category: "বিভাগ",
     author: "প্রতিবেদক",
     published: "প্রকাশের সময়",
     updated: "সর্বশেষ হালনাগাদ",
     url: "সংবাদের লিংক",
-    id: "সংবাদ আইডি",
     printedAt: "মুদ্রণের সময়",
     qrCaption: "যাচাই করতে স্ক্যান করুন",
     siteName: "সত্যধারা প্রতিদিন",
@@ -41,12 +39,10 @@ const LABELS = {
     print: "Print",
     printTitle: "Print this article",
     docLabel: "Printed copy of published article",
-    category: "Category",
     author: "Author",
     published: "Published",
     updated: "Last updated",
     url: "Article URL",
-    id: "Article ID",
     printedAt: "Printed on",
     qrCaption: "Scan to verify",
     siteName: "Shottyodhara Protidin",
@@ -161,21 +157,17 @@ export default function ArticlePrintView({ article, locale = "bn", siteName }) {
   const qrSvg = buildQrSvg(articleUrl);
   const imageUrl = getStrapiMedia(data.cover, null);
   const logo = headerData?.headerLogo || "/assets/images/logo.png";
-  const categoryName = data.category?.data?.attributes?.name || data.category?.name || "";
   const authorName = data.author?.data?.attributes?.name || data.author?.name || "";
-  const documentId = article.documentId || data.documentId || article.id;
   const published = formatDateTime(data.publishedAt, locale);
   const updated = formatDateTime(data.updatedAt, locale);
   const showUpdated = updated && data.updatedAt && data.publishedAt
     && Math.abs(new Date(data.updatedAt) - new Date(data.publishedAt)) > 60 * 1000;
 
   const rows = [
-    categoryName && [L.category, categoryName],
     authorName && [L.author, authorName],
     published && [L.published, published],
     showUpdated && [L.updated, updated],
     [L.url, articleUrl],
-    documentId && [L.id, String(documentId)],
     printedAt && [L.printedAt, formatDateTime(printedAt, locale)],
   ].filter(Boolean);
 
@@ -222,7 +214,6 @@ export default function ArticlePrintView({ article, locale = "bn", siteName }) {
 
       <footer className="apv-footer">
         <p className="apv-note">{L.note(site)}</p>
-        <p className="apv-url">{articleUrl}</p>
         <p className="apv-rights">
           {L.rights(locale === "en" ? new Date().getFullYear() : toBengaliNumber(new Date().getFullYear()), site)}
         </p>
