@@ -395,3 +395,69 @@ body.locale-en:not(#sp-type) :is(.comments-container, .comment-form) > h3 {
         font-size: 13px !important;
     }
 }
+
+/* ---------- Phones: article page ---------- */
+@media (max-width: 767px) {
+    /* The text block is wrapped in a second padded box: drop the inner one so
+       the text lines up with the headline and uses the full width */
+    body:not(#sp-type) .post_details_block .post_details_inner,
+    body:not(#sp-type) .post_details_block .post_details_inner > .post_details_block {
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+    }
+
+    /* Darker text for reading on a small screen */
+    body:not(#sp-type) .post_details_block :is(p, .article-p, li) {
+        color: #2b2d36 !important;
+    }
+    [data-theme=skin-dark] body:not(#sp-type) .post_details_block :is(p, .article-p, li) {
+        color: #d4d5db !important;
+    }
+
+    /* Byline and date */
+    body.locale-bn:not(#sp-type) .article-meta-info .meta-item {
+        font-size: 13.5px !important;
+    }
+
+    /* Related articles: shorter pictures, two-line headlines, small date */
+    body:not(#sp-type) .post-inner-2 .grid-item .grid-item-img img {
+        aspect-ratio: 16 / 9;
+        height: auto !important;
+        width: 100% !important;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+    body:not(#sp-type) .post-inner-2 .grid-item h5,
+    body:not(#sp-type) .post-inner-2 .grid-item h5 a {
+        display: -webkit-box !important;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2 !important;
+        line-clamp: 2;
+        overflow: hidden;
+        white-space: normal !important;
+        text-overflow: clip !important;
+    }
+    body.locale-bn:not(#sp-type) .post-inner-2 .grid-item h5,
+    body.locale-bn:not(#sp-type) .post-inner-2 .grid-item h5 a {
+        font-size: 17px !important;
+        line-height: 1.45 !important;
+        font-weight: 600 !important;
+    }
+    body.locale-en:not(#sp-type) .post-inner-2 .grid-item h5,
+    body.locale-en:not(#sp-type) .post-inner-2 .grid-item h5 a {
+        font-size: 15.5px !important;
+        line-height: 1.3 !important;
+    }
+    body:not(#sp-type) .post-inner-2 .grid-item .authar-info li {
+        font-size: 12.5px !important;
+        font-weight: 400 !important;
+        color: #8a8c96 !important;
+        padding: 0 !important;
+    }
+    body.locale-bn:not(#sp-type) .post-inner-2 .grid-item .authar-info li {
+        font-size: 13.5px !important;
+    }
+}

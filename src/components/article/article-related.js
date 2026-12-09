@@ -145,7 +145,7 @@ const ArticleRelated = ({ articles, locale = 'bn', articleSlug = '', articleTitl
                                                     </div>
                                                     <h5>
                                                         <Link href={`/article/${data.slug}`} className="title">
-                                                            {data.title && data.title.length > 50 ? data.title.substring(0, 50) + '...' : data.title}
+                                                            {data.title}
                                                         </Link>
                                                     </h5>
                                                     <ul className="authar-info d-flex flex-wrap">
