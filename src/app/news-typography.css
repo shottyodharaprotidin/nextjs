@@ -261,3 +261,48 @@ body.locale-en:not(#sp-type) :is(.comments-container, .comment-form) > h3 {
     body.locale-bn:not(#sp-type) .post_details_block > h2.article-headline { font-size: 27px !important; }
     body.locale-en:not(#sp-type) .post_details_block > h2.article-headline { font-size: 26px !important; }
 }
+
+/* ---------- Phones (up to 767px) ---------- */
+@media (max-width: 767px) {
+    /* Article text: readable size, left-aligned (justified text leaves big
+       gaps between words on a narrow screen) */
+    body.locale-bn:not(#sp-type) .post_details_block :is(p, .article-p, li) {
+        font-size: 18px !important;
+        line-height: 1.75 !important;
+        text-align: left !important;
+    }
+    body.locale-en:not(#sp-type) .post_details_block :is(p, .article-p, li) {
+        font-size: 16.5px !important;
+        line-height: 1.65 !important;
+        text-align: left !important;
+        word-spacing: normal !important;
+    }
+
+    /* Two-column cards under the lead */
+    body.locale-bn:not(#sp-type) .news-grid-2 .grid-item h5,
+    body.locale-bn:not(#sp-type) .news-grid-2 .grid-item h5 a {
+        font-size: 16.5px !important;
+        line-height: 1.45 !important;
+    }
+    body.locale-en:not(#sp-type) .news-grid-2 .grid-item h5,
+    body.locale-en:not(#sp-type) .news-grid-2 .grid-item h5 a {
+        font-size: 15px !important;
+        line-height: 1.3 !important;
+    }
+
+    /* Section headings */
+    body.locale-bn:not(#sp-type) :is(.page_main_wrapper, .articles-wrapper, .article-layout-row) :is(.panel_header h4, .post-head h2.title) {
+        font-size: 20px !important;
+    }
+
+    /* Video section heading and poll question were sized for desktop */
+    body.locale-bn:not(#sp-type) .latest-video-title { font-size: 24px !important; line-height: 1.3 !important; }
+    body.locale-en:not(#sp-type) .latest-video-title { font-size: 22px !important; line-height: 1.25 !important; }
+    body.locale-bn:not(#sp-type) .poll-question { font-size: 19px !important; line-height: 1.45 !important; }
+    body.locale-en:not(#sp-type) .poll-question { font-size: 17px !important; line-height: 1.35 !important; }
+
+    /* Summaries */
+    body.locale-bn:not(#sp-type) :is(.leftSidebar .posts, .main-content .post-body .post-info, .post-inner .news-list-item .post-info-2) p {
+        font-size: 15.5px !important;
+    }
+}
