@@ -953,6 +953,9 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
                                             height={52}
                                         />
                                     </Link>
+                                    <span className="sp-masthead__tagline">
+                                        {locale === 'en' ? 'Always in Search of Truth' : 'সত্যের সাথে, সত্যের পথে'}
+                                    </span>
                                 </div>
 
                                 <div className="sp-masthead__right">

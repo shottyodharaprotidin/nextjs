@@ -311,3 +311,15 @@
     max-width: 100%;
     height: auto;
 }
+
+.sp-masthead--compact .sp-masthead__brand {
+    gap: 2px;
+}
+
+.sp-masthead--compact .sp-masthead__tagline {
+    font-size: 11px;
+}
+
+.header-locale-bn .sp-masthead--compact .sp-masthead__tagline {
+    font-size: 13px;
+}
