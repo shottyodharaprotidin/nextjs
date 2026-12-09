@@ -135,7 +135,7 @@ const ClientArticleDetail = ({ article, mostViewed = [], popularNews = [], globa
                         </figure>
                     )}
                     
-                    <h2>{title}</h2>
+                    <h2 className="article-headline">{title}</h2>
                     <div className="article-meta-info">
                       <span className="meta-item author">{t('by')} {authorName}</span>
                       <span className="meta-separator">|</span>

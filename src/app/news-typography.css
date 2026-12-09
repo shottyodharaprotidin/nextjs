@@ -227,3 +227,37 @@ body.locale-en:not(#sp-type) .leftSidebar .posts .post-category {
 body.locale-bn:not(#sp-type) .leftSidebar .posts .authar-info li {
     font-size: 14px !important;
 }
+
+/* ---------- Article page ---------- */
+/* Headline: the largest type on the page (36 / 34) */
+body.locale-bn:not(#sp-type) .post_details_block > h2.article-headline {
+    font-size: 36px !important;
+    line-height: 1.4 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0;
+}
+body.locale-en:not(#sp-type) .post_details_block > h2.article-headline {
+    font-family: Georgia, "Times New Roman", "Noto Serif", serif !important;
+    font-size: 34px !important;
+    line-height: 1.22 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em;
+}
+
+/* Comment headings, same size in both blocks (22 / 17) */
+body.locale-bn:not(#sp-type) :is(.comments-container, .comment-form) > h3 {
+    font-size: 22px !important;
+    line-height: 1.3 !important;
+    font-weight: 700 !important;
+}
+body.locale-en:not(#sp-type) :is(.comments-container, .comment-form) > h3 {
+    font-family: inherit !important;
+    font-size: 17px !important;
+    line-height: 1.3 !important;
+    font-weight: 700 !important;
+}
+
+@media (max-width: 767px) {
+    body.locale-bn:not(#sp-type) .post_details_block > h2.article-headline { font-size: 27px !important; }
+    body.locale-en:not(#sp-type) .post_details_block > h2.article-headline { font-size: 26px !important; }
+}
