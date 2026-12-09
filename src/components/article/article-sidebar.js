@@ -6,6 +6,7 @@ import StickyBox from "react-sticky-box";
 import { getStrapiMedia, formatDate, toBengaliNumber } from '@/lib/strapi';
 import { useTranslations } from '@/lib/translations';
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
+import TodayWidget from "@/components/sidebar/today-widget";
 import { getLikeCount as fetchLikeCount, incrementLikeCount, decrementLikeCount } from '@/services/shareCountService';
 
 const ArticleSidebar = ({ mostViewed, popularNews, adsData, locale = 'bn' }) => {
@@ -146,6 +147,7 @@ const ArticleSidebar = ({ mostViewed, popularNews, adsData, locale = 'bn' }) => 
 
   return (
     <StickyBox offsetTop={100} offsetBottom={20} className="article-sidebar-sticky">
+      <TodayWidget locale={locale} />
       {/* START ADVERTISEMENT */}
       {(adsData?.articleBanner?.url || adsData?.articleBanner?.data?.attributes?.url) && (
         <div className="add-inner">

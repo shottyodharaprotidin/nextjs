@@ -926,32 +926,54 @@ const Header = ({ hideMiddleHeader = false, globalSettings, initialHeaderData = 
 
                 {/* START MIDDLE SECTION */}
                 {hideMiddleHeader || path.includes('/article/') ? (
-                    <div className="d-md-block d-none header-mid pt-2 pb-2">
+                    <div className="d-md-block d-none header-mid sp-masthead sp-masthead--compact">
                         <div className="container">
-                            <div className="align-items-center row">
-                                <div className="col-sm-4">
-                                    <Link href={locale === 'en' ? '/en' : '/'} className="header-logo">
+                            <div className="sp-masthead__grid">
+                                <div className="sp-masthead__left">
+                                    <button
+                                        type="button"
+                                        className="sp-menu-btn"
+                                        onClick={toggleSidebar}
+                                        aria-expanded={isSidebarActive}
+                                        aria-controls="sidebar"
+                                    >
+                                        <span id="nav-icon" className={isSidebarActive ? 'open' : ''} aria-hidden="true">
+                                            <span /> <span /> <span />
+                                        </span>
+                                        <span className="sp-menu-btn__label">{locale === 'en' ? 'All Sections' : 'সব বিভাগ'}</span>
+                                    </button>
+                                </div>
+
+                                <div className="sp-masthead__brand">
+                                    <Link href={locale === 'en' ? '/en' : '/'} className="sp-masthead__logo" aria-label={locale === 'en' ? 'Shottyodhara Protidin home' : 'সত্যধারা প্রতিদিন প্রথম পাতা'}>
                                         <img
                                             src={headerLogo || "/assets/images/logo.png"}
-                                            className="img-fluid header-logo"
-                                            alt="Logo"
-                                            style={{ width: '180px', height: '45px', objectFit: 'contain' }}
+                                            alt={locale === 'en' ? 'Shottyodhara Protidin' : 'সত্যধারা প্রতিদিন'}
+                                            width={200}
+                                            height={52}
                                         />
                                     </Link>
                                 </div>
-                                <div className="col-sm-8 text-end">
-                                    {(adsData?.headerBanner?.url || adsData?.headerBanner?.data?.attributes?.url) && (
-                                        <Link href={adsData?.headerBannerLink || '#'}>
-                                            <img
-                                                src={getStrapiMedia(adsData?.headerBanner)}
-                                                alt="Header Banner"
-                                                style={{ width: '728px', height: '90px', objectFit: 'cover' }}
-                                                className="img-fluid"
-                                            />
-                                        </Link>
-                                    )}
+
+                                <div className="sp-masthead__right">
+                                    <Link href="/epaper" className="sp-epaper-btn">
+                                        <i className="fa-regular fa-newspaper" aria-hidden="true" />
+                                        <span>{locale === 'en' ? 'E-Paper' : 'ই-পেপার'}</span>
+                                    </Link>
                                 </div>
                             </div>
+                            {(adsData?.headerBanner?.url || adsData?.headerBanner?.data?.attributes?.url) && (
+                                <div className="sp-masthead__ad">
+                                    <Link href={adsData?.headerBannerLink || '#'}>
+                                        <img
+                                            src={getStrapiMedia(adsData?.headerBanner)}
+                                            alt={locale === 'en' ? 'Advertisement' : 'বিজ্ঞাপন'}
+                                            width={728}
+                                            height={90}
+                                        />
+                                    </Link>
+                                </div>
+                            )}
                         </div>
                     </div>
                 ) : (

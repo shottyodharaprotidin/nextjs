@@ -1,0 +1,188 @@
+/* Sidebar "today" card: date in three calendars + weather. */
+.sp-today {
+    margin-bottom: 24px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(20, 22, 40, 0.06), 0 6px 18px rgba(20, 22, 40, 0.06);
+    color: #1f2029;
+}
+
+.sp-today__date {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px 12px;
+}
+
+.sp-today__day {
+    min-width: 58px;
+    height: 58px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #eb0254;
+    color: #fff;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.sp-today__weekday {
+    color: #eb0254;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.sp-today__month {
+    color: #1f2029;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.sp-today--bn .sp-today__weekday { font-size: 19px; }
+.sp-today--bn .sp-today__month { font-size: 17px; }
+
+.sp-today__calendars {
+    margin: 0;
+    padding: 0 18px 14px;
+    list-style: none;
+    display: grid;
+    gap: 4px;
+    color: #5b5d6b;
+    font-size: 13.5px;
+}
+
+.sp-today--bn .sp-today__calendars { font-size: 15px; }
+
+.sp-today__calendars i {
+    width: 18px;
+    margin-right: 6px;
+    color: #9a9cab;
+    font-size: 12px;
+    text-align: center;
+}
+
+.sp-today__weather {
+    padding: 14px 18px 16px;
+    background: linear-gradient(135deg, #1d2b64 0%, #233a8a 100%);
+    color: #fff;
+}
+
+.sp-today__now {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sp-today__icon {
+    display: inline-flex;
+    line-height: 0;
+}
+
+.sp-today__icon svg,
+.sp-today__forecast svg {
+    fill: currentColor;
+}
+
+.sp-today__temp {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.sp-today__temp sup {
+    top: -1.1em;
+    margin-left: 2px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+.sp-today__desc {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-left: auto;
+    text-align: right;
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.sp-today__desc strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.sp-today--bn .sp-today__desc { font-size: 14px; }
+.sp-today--bn .sp-today__desc strong { font-size: 16px; }
+
+.sp-today__desc span {
+    opacity: 0.8;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sp-today__facts {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 12.5px;
+    opacity: 0.85;
+}
+
+.sp-today--bn .sp-today__facts { font-size: 14px; }
+
+.sp-today__forecast {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+}
+
+.sp-today__forecast li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 0;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.sp-today__forecast li:first-child {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.sp-today__fday {
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.sp-today--bn .sp-today__fday { font-size: 13.5px; }
+
+.sp-today__fmax {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Dark theme */
+[data-theme=skin-dark] .sp-today {
+    background: #1b1c21;
+    color: #eee;
+    box-shadow: none;
+    border: 1px solid #2c2d33;
+}
+
+[data-theme=skin-dark] .sp-today__month { color: #eee; }
+[data-theme=skin-dark] .sp-today__calendars { color: #a9abb8; }

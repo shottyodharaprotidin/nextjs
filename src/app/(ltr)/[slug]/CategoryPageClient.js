@@ -6,6 +6,7 @@ import Link from '@/components/locale-link';
 import { notFound } from 'next/navigation';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import StickyBox from 'react-sticky-box';
+import TodayWidget from '@/components/sidebar/today-widget';
 import 'animate.css/animate.css';
 import { getCategoryBySlug } from '@/services/categoryService';
 import { getArticlesByCategoryEnhanced, getMostViewedByCategory, getPopularByCategory } from '@/services/articleService';
@@ -256,6 +257,7 @@ const CategoryPage = ({ initialData = null, slug = '', page = 1 }) => {
                         {/* START SIDE CONTENT */}
                         <div className={`col-p rightSidebar article-sidebar-col ${locale === 'bn' ? 'rightSidebar-locale-bn' : ''}`}>
                             <StickyBox offsetTop={100} offsetBottom={20} className="article-sidebar-sticky">
+                                <TodayWidget locale={locale} />
                                 {/* ADVERTISEMENT */}
                                 {(featuredImage?.url || featuredImage?.data?.attributes?.url) && (
                                     <div className="add-inner">

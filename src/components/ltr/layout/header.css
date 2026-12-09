@@ -283,3 +283,31 @@
     border-color: var(--sp-accent);
     color: var(--sp-accent);
 }
+
+/* ---------- Compact masthead (article, category and other inner pages) ---------- */
+.main-header .header-mid.sp-masthead--compact {
+    padding: 10px 0;
+}
+
+.sp-masthead--compact .sp-masthead__logo img {
+    height: 48px;
+    max-width: 210px;
+}
+
+.sp-masthead--compact .sp-menu-btn,
+.sp-masthead--compact .sp-epaper-btn {
+    padding-top: 7px;
+    padding-bottom: 7px;
+}
+
+.sp-masthead__ad {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.sp-masthead__ad img {
+    width: 728px;
+    max-width: 100%;
+    height: auto;
+}
