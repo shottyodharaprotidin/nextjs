@@ -461,3 +461,43 @@ body.locale-en:not(#sp-type) :is(.comments-container, .comment-form) > h3 {
         font-size: 13.5px !important;
     }
 }
+
+/* ── English homepage: lower section (Tech & Innovation | Recent Articles | sidebar) ──
+   English text is shorter than Bangla, so the three columns ended at very
+   different heights and left a large blank area. Give the Recent Articles list
+   the same visual weight as the Bangla edition and keep the long English
+   summaries in the left column to four lines. */
+@media (min-width: 992px) {
+    body.locale-en:not(#sp-type) .recent-articles-panel .news-list-item .post-info-2 h4,
+    body.locale-en:not(#sp-type) .recent-articles-panel .news-list-item .post-info-2 h4 a {
+        font-size: 20.5px !important;
+        line-height: 1.32 !important;
+    }
+    body.locale-en:not(#sp-type) .recent-articles-panel .news-list-item + .news-list-item {
+        margin-top: 20px !important;
+    }
+    body.locale-en:not(#sp-type) .recent-articles-panel .news-list-item .post-info-2 h4 {
+        margin-bottom: 10px !important;
+    }
+    body.locale-en:not(#sp-type) .recent-articles-panel .news-list-item .post-info-2 .authar-info {
+        margin-bottom: 10px !important;
+    }
+    body.locale-en:not(#sp-type) .recent-articles-panel .news-list-item .post-info-2 p {
+        font-size: 15.5px !important;
+        line-height: 1.65 !important;
+        display: -webkit-box !important;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        overflow: hidden;
+    }
+    body.locale-en:not(#sp-type) .articles-wrapper .leftSidebar .panel_body > .border-bottom p {
+        font-size: 15.5px !important;
+        line-height: 1.6 !important;
+        display: -webkit-box !important;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+        line-clamp: 4;
+        overflow: hidden;
+    }
+}
