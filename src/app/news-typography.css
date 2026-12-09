@@ -1,0 +1,229 @@
+/*
+ * Newspaper typography: one headline scale for every section, per edition.
+ * Bangla (SolaimanLipi) reads smaller than Latin at the same size, so Bangla
+ * sizes are about 15% larger. English headlines use a serif, like most
+ * English-language papers. ":not(#sp-type)" gives each rule id-level weight so it
+ * replaces the older per-section rules in globals.css without editing them.
+ * Generated from one table; sizes are Bangla / English.
+ */
+
+/* Headline links: no underline, brand colour on hover */
+body:not(#sp-type) :is(.page_main_wrapper, .articles-wrapper, .article-layout-row, .featured-carousel-static) :is(h3, h4, h5, h6) a {
+    text-decoration: none !important;
+    transition: color 0.15s ease;
+}
+
+body:not(#sp-type) :is(.page_main_wrapper, .articles-wrapper, .article-layout-row, .featured-carousel-static) :is(h3, h4, h5, h6) a:hover {
+    color: #eb0254 !important;
+}
+
+/* English headlines in a serif */
+body.locale-en:not(#sp-type) :is(.page_main_wrapper, .articles-wrapper, .article-layout-row, .featured-carousel-static, .page-title) :is(h1, h3, h4, h5, h6):not(.panel_header h4),
+body.locale-en:not(#sp-type) :is(.page_main_wrapper, .articles-wrapper, .article-layout-row, .featured-carousel-static, .page-title) :is(h1, h3, h4, h5, h6):not(.panel_header h4) a {
+    font-family: Georgia, "Times New Roman", "Noto Serif", serif !important;
+}
+
+/* Lead story (centre column): 30 / 26 */
+body.locale-bn:not(#sp-type) .main-content .post-body .post-info h3,
+body.locale-bn:not(#sp-type) .main-content .post-body .post-info h3 a {
+    font-size: 30px !important;
+    line-height: 1.35 !important;
+    font-weight: 700 !important;
+}
+body.locale-bn:not(#sp-type) .main-content .post-body .post-info h3 {
+    margin: 12px 0 8px !important;
+}
+body.locale-en:not(#sp-type) .main-content .post-body .post-info h3,
+body.locale-en:not(#sp-type) .main-content .post-body .post-info h3 a {
+    font-size: 26px !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
+}
+body.locale-en:not(#sp-type) .main-content .post-body .post-info h3 {
+    margin: 12px 0 8px !important;
+}
+
+/* Top news (left column) and article lists (home + category): 21 / 18 */
+body.locale-bn:not(#sp-type) .leftSidebar .posts .posts-title,
+body.locale-bn:not(#sp-type) .leftSidebar .posts .posts-title a,
+body.locale-bn:not(#sp-type) .post-inner .news-list-item .post-info-2 h4,
+body.locale-bn:not(#sp-type) .post-inner .news-list-item .post-info-2 h4 a {
+    font-size: 21px !important;
+    line-height: 1.45 !important;
+    font-weight: 600 !important;
+}
+body.locale-en:not(#sp-type) .leftSidebar .posts .posts-title,
+body.locale-en:not(#sp-type) .leftSidebar .posts .posts-title a,
+body.locale-en:not(#sp-type) .post-inner .news-list-item .post-info-2 h4,
+body.locale-en:not(#sp-type) .post-inner .news-list-item .post-info-2 h4 a {
+    font-size: 18px !important;
+    line-height: 1.3 !important;
+    font-weight: 700 !important;
+}
+
+/* Feature item in Tech / Editor's choice: 20 / 17 */
+body.locale-bn:not(#sp-type) .articles-wrapper .leftSidebar .panel_body > .border-bottom h5,
+body.locale-bn:not(#sp-type) .articles-wrapper .leftSidebar .panel_body > .border-bottom h5 a {
+    font-size: 20px !important;
+    line-height: 1.45 !important;
+    font-weight: 600 !important;
+}
+body.locale-en:not(#sp-type) .articles-wrapper .leftSidebar .panel_body > .border-bottom h5,
+body.locale-en:not(#sp-type) .articles-wrapper .leftSidebar .panel_body > .border-bottom h5 a {
+    font-size: 17px !important;
+    line-height: 1.3 !important;
+    font-weight: 700 !important;
+}
+
+/* Cards under the lead, review feature, popular news: 18 / 15.5 */
+body.locale-bn:not(#sp-type) .news-grid-2 .grid-item h5,
+body.locale-bn:not(#sp-type) .news-grid-2 .grid-item h5 a,
+body.locale-bn:not(#sp-type) .more-post .post-text h4,
+body.locale-bn:not(#sp-type) .more-post .post-text h4 a,
+body.locale-bn:not(#sp-type) .popular-news .p-post h4,
+body.locale-bn:not(#sp-type) .popular-news .p-post h4 a {
+    font-size: 18px !important;
+    line-height: 1.45 !important;
+    font-weight: 600 !important;
+}
+body.locale-en:not(#sp-type) .news-grid-2 .grid-item h5,
+body.locale-en:not(#sp-type) .news-grid-2 .grid-item h5 a,
+body.locale-en:not(#sp-type) .more-post .post-text h4,
+body.locale-en:not(#sp-type) .more-post .post-text h4 a,
+body.locale-en:not(#sp-type) .popular-news .p-post h4,
+body.locale-en:not(#sp-type) .popular-news .p-post h4 a {
+    font-size: 15.5px !important;
+    line-height: 1.35 !important;
+    font-weight: 700 !important;
+}
+
+/* Small lists with a thumbnail: 17 / 15 */
+body.locale-bn:not(#sp-type) .featured-carousel-static .post-info-2 h5,
+body.locale-bn:not(#sp-type) .featured-carousel-static .post-info-2 h5 a,
+body.locale-bn:not(#sp-type) .news-list .post-info-2 h5,
+body.locale-bn:not(#sp-type) .news-list .post-info-2 h5 a,
+body.locale-bn:not(#sp-type) .articles-wrapper .leftSidebar .panel_body .posts-title,
+body.locale-bn:not(#sp-type) .articles-wrapper .leftSidebar .panel_body .posts-title a {
+    font-size: 17px !important;
+    line-height: 1.45 !important;
+    font-weight: 500 !important;
+}
+body.locale-en:not(#sp-type) .featured-carousel-static .post-info-2 h5,
+body.locale-en:not(#sp-type) .featured-carousel-static .post-info-2 h5 a,
+body.locale-en:not(#sp-type) .news-list .post-info-2 h5,
+body.locale-en:not(#sp-type) .news-list .post-info-2 h5 a,
+body.locale-en:not(#sp-type) .articles-wrapper .leftSidebar .panel_body .posts-title,
+body.locale-en:not(#sp-type) .articles-wrapper .leftSidebar .panel_body .posts-title a {
+    font-size: 15px !important;
+    line-height: 1.35 !important;
+    font-weight: 700 !important;
+}
+
+/* Category page title: 32 / 28 */
+body.locale-bn:not(#sp-type) .page-title h1,
+body.locale-bn:not(#sp-type) .page-title h1 a {
+    font-size: 32px !important;
+    line-height: 1.3 !important;
+    font-weight: 700 !important;
+}
+body.locale-en:not(#sp-type) .page-title h1,
+body.locale-en:not(#sp-type) .page-title h1 a {
+    font-size: 28px !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
+}
+
+/* Section headings: 22 / 15 caps */
+body.locale-bn:not(#sp-type) .page_main_wrapper .panel_header h4,
+body.locale-bn:not(#sp-type) .articles-wrapper .panel_header h4,
+body.locale-bn:not(#sp-type) .article-layout-row .panel_header h4,
+body.locale-bn:not(#sp-type) .page_main_wrapper .panel_header h4 strong,
+body.locale-bn:not(#sp-type) .articles-wrapper .panel_header h4 strong,
+body.locale-bn:not(#sp-type) .article-layout-row .panel_header h4 strong,
+body.locale-bn:not(#sp-type) .page_main_wrapper .post-head h2.title,
+body.locale-bn:not(#sp-type) .articles-wrapper .post-head h2.title,
+body.locale-bn:not(#sp-type) .article-layout-row .post-head h2.title {
+    font-size: 22px !important;
+    line-height: 1.3 !important;
+    font-weight: 700 !important;
+}
+body.locale-en:not(#sp-type) .page_main_wrapper .panel_header h4,
+body.locale-en:not(#sp-type) .articles-wrapper .panel_header h4,
+body.locale-en:not(#sp-type) .article-layout-row .panel_header h4,
+body.locale-en:not(#sp-type) .page_main_wrapper .panel_header h4 strong,
+body.locale-en:not(#sp-type) .articles-wrapper .panel_header h4 strong,
+body.locale-en:not(#sp-type) .article-layout-row .panel_header h4 strong,
+body.locale-en:not(#sp-type) .page_main_wrapper .post-head h2.title,
+body.locale-en:not(#sp-type) .articles-wrapper .post-head h2.title,
+body.locale-en:not(#sp-type) .article-layout-row .post-head h2.title {
+    font-size: 15px !important;
+    line-height: 1.3 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase;
+}
+
+/* Summaries under headlines */
+body.locale-bn:not(#sp-type) .leftSidebar .posts p,
+body.locale-bn:not(#sp-type) .main-content .post-body .post-info p,
+body.locale-bn:not(#sp-type) .post-inner .news-list-item .post-info-2 p {
+    font-size: 16px !important;
+    line-height: 1.65 !important;
+    color: #5a5c66 !important;
+}
+body.locale-en:not(#sp-type) .leftSidebar .posts p,
+body.locale-en:not(#sp-type) .main-content .post-body .post-info p,
+body.locale-en:not(#sp-type) .post-inner .news-list-item .post-info-2 p {
+    font-size: 14.5px !important;
+    line-height: 1.55 !important;
+    color: #5a5c66 !important;
+}
+[data-theme=skin-dark] body:not(#sp-type) :is(.leftSidebar .posts, .main-content .post-body .post-info, .post-inner .news-list-item .post-info-2) p {
+    color: #a9abb8 !important;
+}
+
+/* Category / date line: a dot instead of "--" */
+body:not(#sp-type) .authar-info li + li::before {
+    content: "•" !important;
+    font-family: inherit !important;
+    font-size: 10px !important;
+    left: -3px !important;
+    top: 50% !important;
+    transform: translateY(-50%);
+    color: #b5b7c0 !important;
+}
+
+/* Phones: step the big sizes down */
+@media (max-width: 767px) {
+body.locale-bn:not(#sp-type) .main-content .post-body .post-info h3,
+body.locale-bn:not(#sp-type) .main-content .post-body .post-info h3 a { font-size: 24px !important; }
+body.locale-en:not(#sp-type) .main-content .post-body .post-info h3,
+body.locale-en:not(#sp-type) .main-content .post-body .post-info h3 a { font-size: 21px !important; }
+body.locale-bn:not(#sp-type) .leftSidebar .posts .posts-title,
+body.locale-bn:not(#sp-type) .leftSidebar .posts .posts-title a,
+body.locale-bn:not(#sp-type) .post-inner .news-list-item .post-info-2 h4,
+body.locale-bn:not(#sp-type) .post-inner .news-list-item .post-info-2 h4 a { font-size: 18px !important; }
+body.locale-en:not(#sp-type) .leftSidebar .posts .posts-title,
+body.locale-en:not(#sp-type) .leftSidebar .posts .posts-title a,
+body.locale-en:not(#sp-type) .post-inner .news-list-item .post-info-2 h4,
+body.locale-en:not(#sp-type) .post-inner .news-list-item .post-info-2 h4 a { font-size: 16px !important; }
+body.locale-bn:not(#sp-type) .page-title h1,
+body.locale-bn:not(#sp-type) .page-title h1 a { font-size: 26px !important; }
+body.locale-en:not(#sp-type) .page-title h1,
+body.locale-en:not(#sp-type) .page-title h1 a { font-size: 23px !important; }
+}
+
+/* Top news column: category label and date in the same small size as elsewhere */
+body.locale-en:not(#sp-type) .leftSidebar .posts .authar-info li {
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+}
+body.locale-en:not(#sp-type) .leftSidebar .posts .post-category {
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+    padding: 2px 7px !important;
+    letter-spacing: 0.03em;
+}
+body.locale-bn:not(#sp-type) .leftSidebar .posts .authar-info li {
+    font-size: 14px !important;
+}
