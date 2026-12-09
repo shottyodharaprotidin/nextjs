@@ -147,13 +147,57 @@ export async function getRelatedArticles(categorySlug, currentArticleId, limit =
     return await fetchAPI(`/articles?${queryParams}`);
 }
 
+// Editors place articles in homepage sections (সম্পাদকের পছন্দ, শীর্ষ সংবাদ …)
+// on the Bangla edition. The English edition shows the same picks in the same
+// order: it reads the Bangla list and loads the English version of each
+// article. English-only articles with old section flags no longer take those
+// places. A pick with no English version yet is skipped, and the list is topped
+// up from the English edition's own picks so a section never ends up empty.
+const BN = getStrapiLocale('bn');
+const isFlagFilter = (key) => /^filters\[is[A-Z]\w*\]/.test(key);
+
+async function fetchSectionList(params, limit, locale, fetchOptions) {
+  const strapiLocale = getStrapiLocale(locale);
+  const own = () => fetchAPI(`/articles?${new URLSearchParams({ ...params, locale: strapiLocale })}`, fetchOptions);
+  if (strapiLocale === BN) return own();
+
+  // 1. Bangla picks, in order (ids only)
+  const bnQuery = { 'fields[0]': 'documentId', locale: BN };
+  for (const [k, v] of Object.entries(params)) {
+    if (k.startsWith('filters[') || k === 'sort' || k.startsWith('pagination[')) bnQuery[k] = v;
+  }
+  const bn = await fetchAPI(`/articles?${new URLSearchParams(bnQuery)}`, fetchOptions).catch(() => null);
+  const ids = (bn?.data || []).map((a) => a.documentId).filter(Boolean);
+
+  // 2. Their English versions, kept in Bangla order
+  let picked = [];
+  if (ids.length) {
+    const enQuery = { ...params, locale: strapiLocale, 'pagination[limit]': ids.length };
+    for (const k of Object.keys(enQuery)) if (isFlagFilter(k)) delete enQuery[k];
+    delete enQuery.sort;
+    ids.forEach((id, i) => { enQuery[`filters[documentId][$in][${i}]`] = id; });
+    const en = await fetchAPI(`/articles?${new URLSearchParams(enQuery)}`, fetchOptions).catch(() => null);
+    const byId = new Map((en?.data || []).map((a) => [a.documentId, a]));
+    picked = ids.map((id) => byId.get(id)).filter(Boolean);
+  }
+  if (picked.length >= limit) return { data: picked.slice(0, limit), meta: {} };
+
+  // 3. Top up from the English edition's own picks
+  const extra = await own().catch(() => null);
+  const have = new Set(picked.map((a) => a.documentId));
+  for (const a of extra?.data || []) {
+    if (picked.length >= limit) break;
+    if (!have.has(a.documentId)) picked.push(a);
+  }
+  return { data: picked, meta: {} };
+}
+
 // Helper: create a section query function that filters by a boolean flag
 // 'fields' limits which scalar fields Strapi returns — omits heavy 'content' field on listing pages
 function createSectionFetcher(flagName, defaultLimit = 10) {
   return async function(limit = defaultLimit, locale = 'bn') {
-    const strapiLocale = getStrapiLocale(locale);
     try {
-      const queryParams = new URLSearchParams({
+      const params = {
         [`filters[${flagName}][$eq]`]: 'true',
         'fields[0]': 'title',
         'fields[1]': 'slug',
@@ -169,10 +213,9 @@ function createSectionFetcher(flagName, defaultLimit = 10) {
         // Fixed-size lists never read meta.pagination.total; skip Strapi's extra COUNT query.
         'pagination[withCount]': 'false',
         'sort': 'createdAt:desc',
-        'locale': strapiLocale,
-      });
+      };
 
-      return await fetchAPI(`/articles?${queryParams}`, { silent: true });
+      return await fetchSectionList(params, limit, locale, { silent: true });
     } catch (error) {
       return { data: [] };
     }
@@ -238,9 +281,8 @@ export const getEditorPicks = getEditorChoiceArticles;
 // Category-filtered section fetchers for sidebar
 function createCategorySectionFetcher(flagName, defaultLimit = 10) {
   return async function(categorySlug, limit = defaultLimit, locale = 'bn') {
-    const strapiLocale = getStrapiLocale(locale);
     try {
-      const queryParams = new URLSearchParams({
+      const params = {
         [`filters[${flagName}][$eq]`]: 'true',
         'filters[category][slug][$eq]': categorySlug,
         // Category sidebar lists render only title, link and date — no images
@@ -253,9 +295,8 @@ function createCategorySectionFetcher(flagName, defaultLimit = 10) {
         // Fixed-size lists never read meta.pagination.total; skip Strapi's extra COUNT query.
         'pagination[withCount]': 'false',
         'sort': 'createdAt:desc',
-        'locale': strapiLocale,
-      });
-      return await fetchAPI(`/articles?${queryParams}`);
+      };
+      return await fetchSectionList(params, limit, locale);
     } catch (error) {
       return { data: [] };
     }
@@ -363,9 +404,8 @@ export async function searchArticles(query, limit = 20, page = 1, locale = 'bn')
 // Tag-filtered section fetchers for sidebar
 function createTagSectionFetcher(flagName, defaultLimit = 10) {
   return async function(tagSlug, limit = defaultLimit, locale = 'bn') {
-    const strapiLocale = getStrapiLocale(locale);
     try {
-      const queryParams = new URLSearchParams({
+      const params = {
         [`filters[${flagName}][$eq]`]: 'true',
         'filters[tags][slug][$eq]': tagSlug,
         'populate[0]': 'cover',
@@ -375,9 +415,8 @@ function createTagSectionFetcher(flagName, defaultLimit = 10) {
         // Fixed-size lists never read meta.pagination.total; skip Strapi's extra COUNT query.
         'pagination[withCount]': 'false',
         'sort': 'createdAt:desc',
-        'locale': strapiLocale,
-      });
-      return await fetchAPI(`/articles?${queryParams}`);
+      };
+      return await fetchSectionList(params, limit, locale);
     } catch (error) {
       return { data: [] };
     }
